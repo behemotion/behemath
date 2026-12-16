@@ -1,0 +1,49 @@
+name: Bug report
+description: "behemath does something wrong: a crash, a wrong or unmarked-inexact result, an input it should read and refuses."
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Security problems go through SECURITY.md, not here.
+        Please do not attach text or tables you are not free to publish.
+  - type: input
+    id: version
+    attributes:
+      label: behemath version
+      description: The `version` field of `behemath health --json`, and how you installed it (wheel, sdist, git).
+      placeholder: 0.1.0, wheel from GitHub Releases
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Surface
+      options:
+        - CLI (behemath)
+        - MCP server over stdio (behemath-mcp)
+        - Through a beherouter gateway
+        - Library (Python import)
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The command you ran and the smallest input that shows the problem.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and what happened
+      description: Include the full output with `--json`, and the exit code.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: Python 3.12, macOS 15 / Ubuntu 24.04

@@ -1,0 +1,153 @@
+[project]
+name = "behemath"
+version = "0.1.0"
+description = "Exact math for agents: the computation layer of the BEHEMOTION harness."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+keywords = ["math", "calculator", "symbolic", "finance", "units", "mcp", "agents", "beheaxi"]
+requires-python = ">=3.12"
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
+dependencies = [
+    "beheaxi>=0.2.3,<0.3",
+    "pydantic>=2.8,<3",
+    "sympy>=1.13,<2",
+]
+
+[project.urls]
+Repository = "https://github.com/behemotion/behemath"
+Changelog = "https://github.com/behemotion/behemath/blob/main/CHANGELOG.md"
+
+[project.scripts]
+behemath = "behemath.cli:main"
+behemath-mcp = "behemath.mcp_main:main"
+
+[project.optional-dependencies]
+mcp = [
+    "anyio>=4,<5",
+    "fastmcp>=4.1.2,<5",
+    "mcp-types>=2,<3",
+]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/behemath"]
+
+[tool.hatch.build.targets.sdist]
+# what a source release holds: no caches, no CI files, no plans, no operator docs
+only-include = [
+    "src",
+    "tests",
+    "scripts",
+    "contrib",
+    "docs/specs",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "NOTICE",
+    "pyproject.toml",
+    "uv.lock",
+]
+
+[tool.uv.sources]
+beheaxi = { git = "https://github.com/behemotion/beheaxi", tag = "v0.2.3" }
+
+[dependency-groups]
+dev = [
+    "behemath[mcp]",
+    "pytest>=8",
+    "pytest-cov>=5",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "import-linter>=2.1",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+extend-exclude = ["docs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+# RUF001-003: the grammar and its tests hold Cyrillic and typographic characters on purpose
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["E501"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src/behemath"]
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["beheaxi", "beheaxi.*", "sympy", "sympy.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.importlinter]
+root_package = "behemath"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "kernel is pure (spec 10)"
+type = "forbidden"
+source_modules = ["behemath.kernel"]
+forbidden_modules = [
+    "os", "subprocess", "pathlib", "time", "random", "socket", "shutil", "tempfile",
+    "urllib", "http", "pydantic", "beheaxi", "fastmcp",
+    "behemath.operations", "behemath.catalogue", "behemath.run",
+    "behemath.cli", "behemath.mcp_surface", "behemath.mcp_main",
+    "behemath.config", "behemath.worker", "behemath.supervisor",
+]
+
+[[tool.importlinter.contracts]]
+name = "sympy only in the worker (spec 10)"
+type = "forbidden"
+source_modules = [
+    "behemath.cli", "behemath.mcp_surface", "behemath.mcp_main", "behemath.run",
+    "behemath.catalogue", "behemath.operations", "behemath.config", "behemath.supervisor",
+    "behemath.kernel.expr", "behemath.kernel.numbers", "behemath.kernel.arith",
+    "behemath.kernel.trace", "behemath.kernel.errors", "behemath.kernel.limits",
+    "behemath.kernel.claims",
+    "behemath.kernel.textscan",
+    "behemath.kernel.check",
+    "behemath.kernel.tables",
+    "behemath.kernel.unit_table",
+    "behemath.kernel.units",
+    "behemath.kernel.finance",
+    "behemath.kernel.irr",
+]
+forbidden_modules = ["sympy"]
+
+[[tool.importlinter.contracts]]
+name = "layers (spec 10)"
+type = "layers"
+layers = [
+    "behemath.mcp_main",
+    "behemath.cli | behemath.mcp_surface",
+    "behemath.run",
+    "behemath.catalogue",
+    "behemath.operations",
+    "behemath.config",
+    "behemath.supervisor | behemath.worker",
+    "behemath.kernel",
+]
+
+[[tool.mypy.overrides]]
+module = ["behemath.cli"]
+disallow_untyped_decorators = false

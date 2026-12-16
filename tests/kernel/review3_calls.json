@@ -1,0 +1,10893 @@
+[
+{
+"op": "substitute",
+"args": {
+"expression": "x^(1/3)",
+"values": {
+"x": "-8"
+}
+},
+"expect": {
+"expression": "-2"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"a*x+2=3*x+a"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"(a - 2)/(a - 3)",
+[
+"a != 3"
+]
+]
+]
+],
+"special": [
+"a = 3"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"(a-1)*x=a^2-1"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"a + 1",
+[
+"a != 1"
+]
+]
+]
+],
+"special": [
+"a = 1"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^2+a*x+1=0"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"(-a + sqrt((a - 2)*(a + 2)))/2",
+[
+"a <= -2 or a >= 2"
+]
+]
+],
+[
+[
+"x",
+"(-a - sqrt((a - 2)*(a + 2)))/2",
+[
+"a <= -2 or a >= 2"
+]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^2-2*a*x+a^2-1=0"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"a + 1",
+[]
+]
+],
+[
+[
+"x",
+"a - 1",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"a*x^2+x+1=0"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"(-sqrt(1 - 4*a) - 1)/(2*a)",
+[
+"a <= 1/4",
+"a != 0"
+]
+]
+],
+[
+[
+"x",
+"(sqrt(1 - 4*a) - 1)/(2*a)",
+[
+"a <= 1/4",
+"a != 0"
+]
+]
+]
+],
+"special": [
+"a = 0"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^2+a*x+b=0"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"(-a + sqrt(a^2 - 4*b))/2",
+[
+"a^2 - 4*b >= 0"
+]
+]
+],
+[
+[
+"x",
+"(-a - sqrt(a^2 - 4*b))/2",
+[
+"a^2 - 4*b >= 0"
+]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"a*x^2+b*x=0"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"-b/a",
+[
+"a != 0"
+]
+]
+],
+[
+[
+"x",
+"0",
+[
+"a != 0 or b != 0"
+]
+]
+]
+],
+"special": [
+"a = 0 and b = 0"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^2-(a+1)*x+a=0"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"1",
+[]
+]
+],
+[
+[
+"x",
+"a",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"(x-a)^2=b"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"a + sqrt(b)",
+[
+"b >= 0"
+]
+]
+],
+[
+[
+"x",
+"a - sqrt(b)",
+[
+"b >= 0"
+]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^2=a^2"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"-a",
+[]
+]
+],
+[
+[
+"x",
+"a",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^4-a=0"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"-a^(1/4)",
+[
+"a >= 0"
+]
+]
+],
+[
+[
+"x",
+"a^(1/4)",
+[
+"a >= 0"
+]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^4-(a+1)*x^2+a=0"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"-1",
+[]
+]
+],
+[
+[
+"x",
+"-sqrt(a)",
+[
+"a >= 0"
+]
+]
+],
+[
+[
+"x",
+"1",
+[]
+]
+],
+[
+[
+"x",
+"sqrt(a)",
+[
+"a >= 0"
+]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^3=a"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"-(-a)^(1/3)",
+[
+"a <= 0"
+]
+]
+],
+[
+[
+"x",
+"a^(1/3)",
+[
+"a >= 0"
+]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^3-a*x^2=0"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"0",
+[]
+]
+],
+[
+[
+"x",
+"a",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sqrt(2*x+a)=x+1"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"-sqrt(a - 1)",
+[
+"1 <= a",
+"a <= 2"
+]
+]
+],
+[
+[
+"x",
+"sqrt(a - 1)",
+[
+"a >= 1"
+]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sqrt(x-a)=2-x"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"5/2 - sqrt(9 - 4*a)/2",
+[
+"a <= 2"
+]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sqrt(a-x)=x-1"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"sqrt(4*a - 3)/2 + 1/2",
+[
+"a >= 1"
+]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sqrt(x^2-a)=x-1"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"a/2 + 1/2",
+[
+"a >= 1"
+]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sqrt(x+1)=x+a"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"-a + sqrt(5 - 4*a)/2 + 1/2",
+[
+"a <= 5/4"
+]
+]
+],
+[
+[
+"x",
+"-a - sqrt(5 - 4*a)/2 + 1/2",
+[
+"1 <= a",
+"a <= 5/4"
+]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sqrt(x)=sqrt(a)"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"a",
+[
+"a >= 0"
+]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sqrt(a*x)=2"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"4/a",
+[
+"a != 0"
+]
+]
+]
+],
+"special": [
+"a = 0"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sqrt(x)+sqrt(a)=3"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"(3 - sqrt(a))^2",
+[
+"0 <= a",
+"a <= 9"
+]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"abs(x-a)=x"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"a/2",
+[
+"a > 0"
+]
+]
+]
+],
+"special": [
+"a = 0"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"abs(x)+abs(x-1)=a"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"1/2 - a/2",
+[
+"a > 1"
+]
+]
+],
+[
+[
+"x",
+"a/2 + 1/2",
+[
+"a > 1"
+]
+]
+]
+],
+"special": [
+"a = 1"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"abs(x-1)=a"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"1 - a",
+[
+"a > 0"
+]
+]
+],
+[
+[
+"x",
+"a + 1",
+[
+"a >= 0"
+]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"abs(a*x-1)=1"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"0",
+[
+"a != 0"
+]
+]
+],
+[
+[
+"x",
+"2/a",
+[
+"a != 0"
+]
+]
+]
+],
+"special": [
+"a = 0"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"abs(x^2-a)=1"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"-sqrt(a + 1)",
+[
+"a >= -1"
+]
+]
+],
+[
+[
+"x",
+"-sqrt(a - 1)",
+[
+"a >= 1"
+]
+]
+],
+[
+[
+"x",
+"sqrt(a + 1)",
+[
+"a >= -1"
+]
+]
+],
+[
+[
+"x",
+"sqrt(a - 1)",
+[
+"a >= 1"
+]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"abs(x)=a*x+1"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"-1/(a + 1)",
+[
+"a > -1"
+]
+]
+],
+[
+[
+"x",
+"-1/(a - 1)",
+[
+"a < 1"
+]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"a^x=b"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"ln(b)/ln(a)",
+[
+"a > 0",
+"a != 1",
+"b > 0"
+]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"ln(x-a)=b"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"a + exp(b)",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"exp(2*x)=a"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"ln(a)/2",
+[
+"a > 0"
+]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"exp(x)+exp(-x)=a"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"ln(a/2 + sqrt(a^2 - 4)/2)",
+[
+"a >= 2"
+]
+]
+],
+[
+[
+"x",
+"ln(a/2 - sqrt(a^2 - 4)/2)",
+[
+"a >= 2"
+]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"ln(x)=ln(a-x)"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"a/2",
+[
+"a > 0"
+]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"ln(a*x)=1"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"e/a",
+[
+"a != 0"
+]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"log10(x)=a"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"10^a",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"2^(x+a)=8"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"3 - a",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^a=8"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"2^(3/a)",
+[
+"a != 0"
+]
+]
+]
+],
+"special": [
+"a = 0"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"2^(a*x)=4"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"2/a",
+[
+"a != 0"
+]
+]
+]
+],
+"special": [
+"a = 0"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"exp(a*x)=exp(2*x)"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"0",
+[
+"a != 2"
+]
+]
+]
+],
+"special": [
+"a = 2"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"a*exp(x)=1"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"ln(1/a)",
+[
+"a > 0"
+]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"ln(x)+ln(x+a)=ln(2)"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"-a/2 + sqrt(a^2 + 8)/2",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"ln(x^2)=ln(a)"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"-sqrt(a)",
+[
+"a > 0"
+]
+]
+],
+[
+[
+"x",
+"sqrt(a)",
+[
+"a > 0"
+]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"(x-a)/(x-1)=2"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"2 - a",
+[
+"a != 1"
+]
+]
+]
+],
+"special": [
+"a = 1"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"a/(x-1)=1"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"a + 1",
+[
+"a != 0"
+]
+]
+]
+],
+"special": [
+"a = 0"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"(x+a)/(x-a)=3"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"2*a",
+[
+"a != 0"
+]
+]
+]
+],
+"special": [
+"a = 0"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"1/(x-a)+1/(x+a)=0"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"0",
+[
+"a != 0"
+]
+]
+]
+],
+"special": [
+"a = 0"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x/(x-a)=a/(x-a)"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "none",
+"rows": []
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"(x^2-a^2)/(x-a)=0"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"-a",
+[
+"a != 0"
+]
+]
+]
+],
+"special": [
+"a = 0"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"1/x+1/a=1"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"a/(a - 1)",
+[
+"a != 0",
+"a != 1"
+]
+]
+]
+],
+"special": [
+"a = 1"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"(x-a)*(x-2)/(x-2)=0"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"a",
+[
+"a != 2"
+]
+]
+]
+],
+"special": [
+"a = 2"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^2-a*x+a-1=0"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"1",
+[]
+]
+],
+[
+[
+"x",
+"a - 1",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^(2/3)=a"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"-a^(3/2)",
+[
+"a >= 0"
+]
+]
+],
+[
+[
+"x",
+"a^(3/2)",
+[
+"a >= 0"
+]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^(1/3)=a*x"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"(1/a)^(3/2)",
+[
+"a > 0"
+]
+]
+],
+[
+[
+"x",
+"-(1/a)^(3/2)",
+[
+"a > 0"
+]
+]
+],
+[
+[
+"x",
+"0",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^(3/2)=a"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"a^(2/3)",
+[
+"a >= 0"
+]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^(1/3)=x+a"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"error": "math_error"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^4+a*x^2+1=0"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"-sqrt(-a/2 + sqrt(a^2 - 4)/2)",
+[
+"a <= -2"
+]
+]
+],
+[
+[
+"x",
+"-sqrt(-a/2 - sqrt(a^2 - 4)/2)",
+[
+"a <= -2"
+]
+]
+],
+[
+[
+"x",
+"sqrt(-a/2 + sqrt(a^2 - 4)/2)",
+[
+"a <= -2"
+]
+]
+],
+[
+[
+"x",
+"sqrt(-a/2 - sqrt(a^2 - 4)/2)",
+[
+"a <= -2"
+]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^2+abs(x)=a"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"1/2 - sqrt(4*a + 1)/2",
+[
+"a > 0"
+]
+]
+],
+[
+[
+"x",
+"sqrt(4*a + 1)/2 - 1/2",
+[
+"a >= 0"
+]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"a*x^2-2*x+a=0"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"(1 - sqrt(-(a - 1)*(a + 1)))/a",
+[
+"-1 <= a",
+"a <= 1",
+"a != 0"
+]
+]
+],
+[
+[
+"x",
+"(sqrt(-(a - 1)*(a + 1)) + 1)/a",
+[
+"-1 <= a",
+"a <= 1",
+"a != 0"
+]
+]
+]
+],
+"special": [
+"a = 0"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"(a^2-1)*x=a+1"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"1/(a - 1)",
+[
+"a != -1",
+"a != 1"
+]
+]
+]
+],
+"special": [
+"a = -1",
+"a = 1"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^2-2*x+a=0"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"1 - sqrt(1 - a)",
+[
+"a <= 1"
+]
+]
+],
+[
+[
+"x",
+"sqrt(1 - a) + 1",
+[
+"a <= 1"
+]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sqrt(x)=a*x+1"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"(1 - sqrt(1 - 4*a))^2/(4*a^2)",
+[
+"a <= 1/4",
+"a != 0"
+]
+]
+],
+[
+[
+"x",
+"(sqrt(1 - 4*a) + 1)^2/(4*a^2)",
+[
+"0 < a",
+"a <= 1/4"
+]
+]
+]
+],
+"special": [
+"a = 0"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x*abs(x)=a"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"-sqrt(-a)",
+[
+"a < 0"
+]
+]
+],
+[
+[
+"x",
+"sqrt(a)",
+[
+"a >= 0"
+]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^3-3*x+a=0"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"error": "math_error"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^2+a^2*x=0"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"-a^2",
+[]
+]
+],
+[
+[
+"x",
+"0",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^6=a"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"-a^(1/6)",
+[
+"a >= 0"
+]
+]
+],
+[
+[
+"x",
+"a^(1/6)",
+[
+"a >= 0"
+]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^2+(a-b)*x-a*b=0"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"-a",
+[]
+]
+],
+[
+[
+"x",
+"b",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"ln(x-a)=2"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"a + exp(2)",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"ln(x-1)=b"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"exp(b) + 1",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"ln(x+a)=1"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"e - a",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"log10(x-a)=1"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"a + 10",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"ln(2*x)=a"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"exp(a)/2",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"exp(x-a)=2"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"a + ln(2)",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"exp(x)=a+1"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"ln(a + 1)",
+[
+"a > -1"
+]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"ln(x)=a-1"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"exp(a - 1)",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sqrt(x-a)=b"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"a + b^2",
+[
+"b >= 0"
+]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sqrt(x+sqrt(x))=2"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"9/2 - sqrt(17)/2",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^(2/3)-x^(1/3)=6"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"-8",
+[]
+]
+],
+[
+[
+"x",
+"27",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"(x^2-1)^(1/3)=2"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"-3",
+[]
+]
+],
+[
+[
+"x",
+"3",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^(3/2)=-8"
+]
+},
+"expect": {
+"kind": "none",
+"rows": []
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sqrt(x^2)=-x"
+]
+},
+"expect": {
+"kind": "set",
+"rows": [],
+"description": "x <= 0"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"(-x)^(1/2)=3"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"-9",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sqrt(x+5)+sqrt(x)=5"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"4",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sqrt(x+3)-sqrt(x-2)=1"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"6",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sqrt(3-x)=x-1"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"2",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"(x+1)^(3/2)=8"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"3",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^(1/4)=-1"
+]
+},
+"expect": {
+"kind": "none",
+"rows": []
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^(4/3)=-16"
+]
+},
+"expect": {
+"kind": "none",
+"rows": []
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^(-1/3)=2"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"1/8",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^(-1/3)=-2"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"-1/8",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sqrt(1+sqrt(x))=x"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"sqrt(-2*(sqrt(849)/144 + 155/432)^(1/3) - 8/(9*(sqrt(849)/144 + 155/432)^(1/3)) + 2/sqrt(8/(9*(sqrt(849)/144 + 155/432)^(1/3)) + 4/3 + 2*(sqrt(849)/144 + 155/432)^(1/3)) + 8/3)/2 + sqrt(8/(9*(sqrt(849)/144 + 155/432)^(1/3)) + 4/3 + 2*(sqrt(849)/144 + 155/432)^(1/3))/2",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"(x+7)^(1/3)-x^(1/3)=1"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"-8",
+[]
+]
+],
+[
+[
+"x",
+"1",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^(1/3)+(2-x)^(1/3)=2"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"1",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sqrt(x)+x^(1/4)=6"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"16",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^(5/2)=32"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"4",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"(x^2)^(1/3)=4"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"-8",
+[]
+]
+],
+[
+[
+"x",
+"8",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^(2/3)=-4"
+]
+},
+"expect": {
+"kind": "none",
+"rows": []
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"(8*x)^(1/3)=x"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"-2*sqrt(2)",
+[]
+]
+],
+[
+[
+"x",
+"0",
+[]
+]
+],
+[
+[
+"x",
+"2*sqrt(2)",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x*abs(x)=-4"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"-2",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sqrt(x^2-4*x+4)=x-2"
+]
+},
+"expect": {
+"kind": "set",
+"rows": [],
+"description": "x >= 2"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sqrt(x)^3=8"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"4",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"(x^3)^(1/3)=x"
+]
+},
+"expect": {
+"kind": "all",
+"rows": []
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"(x^3)^(1/3)=-x"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"0",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^(1/3)=-x^(1/3)"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"0",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"(x-2)^(2/5)=1"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"1",
+[]
+]
+],
+[
+[
+"x",
+"3",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sqrt(x-1)+sqrt(1-x)=0"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"1",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"(x-1)^(1/3)=(x+1)^(1/3)"
+]
+},
+"expect": {
+"kind": "none",
+"rows": []
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^(1/5)=-2"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"-32",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"(x^2+1)^(1/2)=x"
+]
+},
+"expect": {
+"kind": "none",
+"rows": []
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sqrt(x)=-2"
+]
+},
+"expect": {
+"kind": "none",
+"rows": []
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"(x-3)^(1/2)+(3-x)^(1/2)=0"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"3",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"(2*x-1)^(1/3)=x"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"-1/2 + sqrt(5)/2",
+[]
+]
+],
+[
+[
+"x",
+"-sqrt(5)/2 - 1/2",
+[]
+]
+],
+[
+[
+"x",
+"1",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^(-2/3)=1/4"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"-8",
+[]
+]
+],
+[
+[
+"x",
+"8",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sqrt(x)^2=x"
+]
+},
+"expect": {
+"kind": "set",
+"rows": [],
+"description": "x >= 0"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sqrt(x^2)=abs(x)"
+]
+},
+"expect": {
+"kind": "all",
+"rows": []
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"ln(exp(x))=x"
+]
+},
+"expect": {
+"kind": "all",
+"rows": []
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"abs(x)/x=1"
+]
+},
+"expect": {
+"kind": "set",
+"rows": [],
+"description": "x > 0"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^0=1"
+]
+},
+"expect": {
+"kind": "all",
+"rows": []
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"0^x=0"
+]
+},
+"expect": {
+"kind": "set",
+"rows": [],
+"description": "x > 0"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"tan(x)*cos(x)=sin(x)"
+]
+},
+"expect": {
+"error": "math_error"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sin(x)/sin(x)=1"
+]
+},
+"expect": {
+"error": "math_error"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"(x^2-9)/(x+3)=x-3"
+]
+},
+"expect": {
+"kind": "set",
+"rows": [],
+"description": "x != -3"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x/abs(x)=-1"
+]
+},
+"expect": {
+"kind": "set",
+"rows": [],
+"description": "x < 0"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"abs(x-1)=1-x"
+]
+},
+"expect": {
+"kind": "set",
+"rows": [],
+"description": "x <= 1"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"abs(x)+abs(x-1)=1"
+]
+},
+"expect": {
+"kind": "set",
+"rows": [],
+"description": "0 <= x <= 1"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sqrt(x-2)*sqrt(x-2)=x-2"
+]
+},
+"expect": {
+"kind": "set",
+"rows": [],
+"description": "x >= 2"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"ln(x^3)=3*ln(x)"
+]
+},
+"expect": {
+"kind": "set",
+"rows": [],
+"description": "x > 0"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"ln(x^2)=2*ln(abs(x))"
+]
+},
+"expect": {
+"kind": "set",
+"rows": [],
+"description": "x != 0"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sqrt(x*x)=x"
+]
+},
+"expect": {
+"kind": "set",
+"rows": [],
+"description": "x >= 0"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"1/x-1/x=0"
+]
+},
+"expect": {
+"kind": "set",
+"rows": [],
+"description": "x != 0"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"(x-1)/(x-1)=1"
+]
+},
+"expect": {
+"kind": "set",
+"rows": [],
+"description": "x != 1"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sqrt(1-x^2)^2=1-x^2"
+]
+},
+"expect": {
+"kind": "set",
+"rows": [],
+"description": "-1 <= x <= 1"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sin(asin(x))=x"
+]
+},
+"expect": {
+"kind": "set",
+"rows": [],
+"description": "-1 <= x <= 1"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"cos(acos(x))=x"
+]
+},
+"expect": {
+"kind": "set",
+"rows": [],
+"description": "-1 <= x <= 1"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"exp(x)*exp(-x)=1"
+]
+},
+"expect": {
+"kind": "all",
+"rows": []
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"ln(x)/ln(x)=1"
+]
+},
+"expect": {
+"kind": "set",
+"rows": [],
+"description": "x > 0 and x != 1"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sqrt(x)/x=1/sqrt(x)"
+]
+},
+"expect": {
+"kind": "set",
+"rows": [],
+"description": "x > 0"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"(x^(1/3))^3=x"
+]
+},
+"expect": {
+"kind": "all",
+"rows": []
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"abs(x)^2=x^2"
+]
+},
+"expect": {
+"kind": "all",
+"rows": []
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"1/(1/(x-1))=x-1"
+]
+},
+"expect": {
+"kind": "set",
+"rows": [],
+"description": "x != 1"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"abs(x)=-x"
+]
+},
+"expect": {
+"kind": "set",
+"rows": [],
+"description": "x <= 0"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sqrt(x)*sqrt(-x)=0"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"0",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"abs(x-1)+abs(x-3)=2"
+]
+},
+"expect": {
+"kind": "set",
+"rows": [],
+"description": "1 <= x <= 3"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x+abs(x)=0"
+]
+},
+"expect": {
+"kind": "set",
+"rows": [],
+"description": "x <= 0"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"abs(x+1)-abs(x-1)=2"
+]
+},
+"expect": {
+"kind": "set",
+"rows": [],
+"description": "x >= 1"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sqrt(x+1)^2-sqrt(x-1)^2=2"
+]
+},
+"expect": {
+"kind": "set",
+"rows": [],
+"description": "x >= 1"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"ln(x*y)=ln(x)+ln(y)"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"error": "math_error"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"(x^2-1)/(x^2-1)=1"
+]
+},
+"expect": {
+"kind": "set",
+"rows": [],
+"description": "x != -1 and x != 1"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"log10(10^x)=x"
+]
+},
+"expect": {
+"kind": "all",
+"rows": []
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sqrt(x)*sqrt(x)=abs(x)"
+]
+},
+"expect": {
+"kind": "set",
+"rows": [],
+"description": "x >= 0"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x/x^2=1/x"
+]
+},
+"expect": {
+"kind": "set",
+"rows": [],
+"description": "x != 0"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"asin(x)+acos(x)=pi/2"
+]
+},
+"expect": {
+"kind": "set",
+"rows": [],
+"description": "-1 <= x <= 1"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x+y+z=6",
+"x-y=1",
+"y-z=1"
+],
+"for": [
+"x",
+"y",
+"z"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"3",
+[]
+],
+[
+"y",
+"2",
+[]
+],
+[
+"z",
+"1",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^2+y^2=25",
+"x-y=1"
+],
+"for": [
+"x",
+"y"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"-3",
+[]
+],
+[
+"y",
+"-4",
+[]
+]
+],
+[
+[
+"x",
+"4",
+[]
+],
+[
+"y",
+"3",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^2+y^2=5",
+"x*y=2"
+],
+"for": [
+"x",
+"y"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"-1",
+[]
+],
+[
+"y",
+"-2",
+[]
+]
+],
+[
+[
+"x",
+"-2",
+[]
+],
+[
+"y",
+"-1",
+[]
+]
+],
+[
+[
+"x",
+"1",
+[]
+],
+[
+"y",
+"2",
+[]
+]
+],
+[
+[
+"x",
+"2",
+[]
+],
+[
+"y",
+"1",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^2-y^2=3",
+"x+y=3"
+],
+"for": [
+"x",
+"y"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"2",
+[]
+],
+[
+"y",
+"1",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"y=x^2",
+"y=2*x+3"
+],
+"for": [
+"x",
+"y"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"-1",
+[]
+],
+[
+"y",
+"1",
+[]
+]
+],
+[
+[
+"x",
+"3",
+[]
+],
+[
+"y",
+"9",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^2+y^2=1",
+"y=x+2"
+],
+"for": [
+"x",
+"y"
+]
+},
+"expect": {
+"kind": "none",
+"rows": []
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^2+y^2=2",
+"x+y=2"
+],
+"for": [
+"x",
+"y"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"1",
+[]
+],
+[
+"y",
+"1",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x*y=1",
+"y*z=1",
+"x*z=1"
+],
+"for": [
+"x",
+"y",
+"z"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"-1",
+[]
+],
+[
+"y",
+"-1",
+[]
+],
+[
+"z",
+"-1",
+[]
+]
+],
+[
+[
+"x",
+"1",
+[]
+],
+[
+"y",
+"1",
+[]
+],
+[
+"z",
+"1",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^2+y^2+z^2=3",
+"x+y+z=3"
+],
+"for": [
+"x",
+"y",
+"z"
+]
+},
+"expect": {
+"error": "math_error"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x+y=1",
+"x+y=2"
+],
+"for": [
+"x",
+"y"
+]
+},
+"expect": {
+"kind": "none",
+"rows": []
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x+y+z=1",
+"x-y+z=1"
+],
+"for": [
+"x",
+"y",
+"z"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"1 - z",
+[]
+],
+[
+"y",
+"0",
+[]
+],
+[
+"z",
+"z",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^2=y^2"
+],
+"for": [
+"x",
+"y"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"-y",
+[]
+],
+[
+"y",
+"y",
+[]
+]
+],
+[
+[
+"x",
+"y",
+[]
+],
+[
+"y",
+"y",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^2+y^2=0",
+"z=1"
+],
+"for": [
+"x",
+"y",
+"z"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"0",
+[]
+],
+[
+"y",
+"0",
+[]
+],
+[
+"z",
+"1",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"(x-1)*(y-1)=0",
+"x+y=3"
+],
+"for": [
+"x",
+"y"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"1",
+[]
+],
+[
+"y",
+"2",
+[]
+]
+],
+[
+[
+"x",
+"2",
+[]
+],
+[
+"y",
+"1",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x*y=0",
+"x+y=0"
+],
+"for": [
+"x",
+"y"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"0",
+[]
+],
+[
+"y",
+"0",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^2*y=0",
+"x*y^2=0"
+],
+"for": [
+"x",
+"y"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"0",
+[]
+],
+[
+"y",
+"y",
+[]
+]
+],
+[
+[
+"x",
+"x",
+[]
+],
+[
+"y",
+"0",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^3=y^2",
+"x=y"
+],
+"for": [
+"x",
+"y"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"0",
+[]
+],
+[
+"y",
+"0",
+[]
+]
+],
+[
+[
+"x",
+"1",
+[]
+],
+[
+"y",
+"1",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^2+y^2=4",
+"(x-2)^2+y^2=4"
+],
+"for": [
+"x",
+"y"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"1",
+[]
+],
+[
+"y",
+"-sqrt(3)",
+[]
+]
+],
+[
+[
+"x",
+"1",
+[]
+],
+[
+"y",
+"sqrt(3)",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^2+y^2+z^2=1",
+"x+y+z=0",
+"x-y=0"
+],
+"for": [
+"x",
+"y",
+"z"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"-sqrt(6)/6",
+[]
+],
+[
+"y",
+"-sqrt(6)/6",
+[]
+],
+[
+"z",
+"sqrt(6)/3",
+[]
+]
+],
+[
+[
+"x",
+"sqrt(6)/6",
+[]
+],
+[
+"y",
+"sqrt(6)/6",
+[]
+],
+[
+"z",
+"-sqrt(6)/3",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^4+y^4=0"
+],
+"for": [
+"x",
+"y"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"0",
+[]
+],
+[
+"y",
+"0",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"(x-y)^2+(x+y-2)^2=0"
+],
+"for": [
+"x",
+"y"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"1",
+[]
+],
+[
+"y",
+"1",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x*y=2",
+"x+y=3",
+"x-y=1"
+],
+"for": [
+"x",
+"y"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"2",
+[]
+],
+[
+"y",
+"1",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^2=4",
+"y^2=9"
+],
+"for": [
+"x",
+"y"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"-2",
+[]
+],
+[
+"y",
+"-3",
+[]
+]
+],
+[
+[
+"x",
+"-2",
+[]
+],
+[
+"y",
+"3",
+[]
+]
+],
+[
+[
+"x",
+"2",
+[]
+],
+[
+"y",
+"-3",
+[]
+]
+],
+[
+[
+"x",
+"2",
+[]
+],
+[
+"y",
+"3",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^2+y^2+z^2=0"
+],
+"for": [
+"x",
+"y",
+"z"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"0",
+[]
+],
+[
+"y",
+"0",
+[]
+],
+[
+"z",
+"0",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^2*y^2=0"
+],
+"for": [
+"x",
+"y"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"0",
+[]
+],
+[
+"y",
+"y",
+[]
+]
+],
+[
+[
+"x",
+"x",
+[]
+],
+[
+"y",
+"0",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"(x^2-1)^2+(y^2-4)^2=0"
+],
+"for": [
+"x",
+"y"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"-1",
+[]
+],
+[
+"y",
+"-2",
+[]
+]
+],
+[
+[
+"x",
+"-1",
+[]
+],
+[
+"y",
+"2",
+[]
+]
+],
+[
+[
+"x",
+"1",
+[]
+],
+[
+"y",
+"-2",
+[]
+]
+],
+[
+[
+"x",
+"1",
+[]
+],
+[
+"y",
+"2",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x+y=2",
+"x^2+y^2=2",
+"z=x"
+],
+"for": [
+"x",
+"y",
+"z"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"1",
+[]
+],
+[
+"y",
+"1",
+[]
+],
+[
+"z",
+"1",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^2+y^2=2*x*y"
+],
+"for": [
+"x",
+"y"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"y",
+[]
+],
+[
+"y",
+"y",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x*y-1=0"
+],
+"for": [
+"x",
+"y"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"1/y",
+[
+"y != 0"
+]
+],
+[
+"y",
+"y",
+[
+"y != 0"
+]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^2+y^2=1",
+"z=x+y"
+],
+"for": [
+"x",
+"y",
+"z"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"z/2 + sqrt(2 - z^2)/2",
+[
+"-sqrt(2) <= z",
+"z <= sqrt(2)"
+]
+],
+[
+"y",
+"z/2 - sqrt(2 - z^2)/2",
+[
+"-sqrt(2) <= z",
+"z <= sqrt(2)"
+]
+],
+[
+"z",
+"z",
+[
+"-sqrt(2) <= z",
+"z <= sqrt(2)"
+]
+]
+],
+[
+[
+"x",
+"z/2 - sqrt(2 - z^2)/2",
+[
+"-sqrt(2) <= z",
+"z <= sqrt(2)"
+]
+],
+[
+"y",
+"z/2 + sqrt(2 - z^2)/2",
+[
+"-sqrt(2) <= z",
+"z <= sqrt(2)"
+]
+],
+[
+"z",
+"z",
+[
+"-sqrt(2) <= z",
+"z <= sqrt(2)"
+]
+]
+]
+],
+"complete": false
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x*y*z=0"
+],
+"for": [
+"x",
+"y",
+"z"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"0",
+[]
+],
+[
+"y",
+"y",
+[]
+],
+[
+"z",
+"z",
+[]
+]
+],
+[
+[
+"x",
+"x",
+[]
+],
+[
+"y",
+"0",
+[]
+],
+[
+"z",
+"z",
+[]
+]
+],
+[
+[
+"x",
+"x",
+[]
+],
+[
+"y",
+"y",
+[]
+],
+[
+"z",
+"0",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^2+y^2=1",
+"x^2+y^2=1"
+],
+"for": [
+"x",
+"y"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"-sqrt(1 - y^2)",
+[
+"-1 <= y",
+"y <= 1"
+]
+],
+[
+"y",
+"y",
+[
+"-1 <= y",
+"y <= 1"
+]
+]
+],
+[
+[
+"x",
+"sqrt(1 - y^2)",
+[
+"-1 <= y",
+"y <= 1"
+]
+],
+[
+"y",
+"y",
+[
+"-1 <= y",
+"y <= 1"
+]
+]
+]
+],
+"complete": false
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^2-2*x*y+y^2=1"
+],
+"for": [
+"x",
+"y"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"y + 1",
+[]
+],
+[
+"y",
+"y",
+[]
+]
+],
+[
+[
+"x",
+"y - 1",
+[]
+],
+[
+"y",
+"y",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"exp(x)=y",
+"y=2"
+],
+"for": [
+"x",
+"y"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"ln(2)",
+[]
+],
+[
+"y",
+"2",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sqrt(x)=y",
+"x+y=6"
+],
+"for": [
+"x",
+"y"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"4",
+[]
+],
+[
+"y",
+"2",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"ln(x)+ln(y)=0",
+"x+y=5/2"
+],
+"for": [
+"x",
+"y"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"1/2",
+[]
+],
+[
+"y",
+"2",
+[]
+]
+],
+[
+[
+"x",
+"2",
+[]
+],
+[
+"y",
+"1/2",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"2^x*2^y=8",
+"x-y=1"
+],
+"for": [
+"x",
+"y"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"2",
+[]
+],
+[
+"y",
+"1",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sin(x)=y",
+"y=2"
+],
+"for": [
+"x",
+"y"
+]
+},
+"expect": {
+"error": "math_error"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"abs(x)+y=1",
+"x-y=1"
+],
+"for": [
+"x",
+"y"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"1",
+[]
+],
+[
+"y",
+"0",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^2+y^2=a",
+"x-y=0"
+],
+"for": [
+"x",
+"y"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"-sqrt(2)*sqrt(a)/2",
+[
+"a >= 0"
+]
+],
+[
+"y",
+"-sqrt(2)*sqrt(a)/2",
+[
+"a >= 0"
+]
+]
+],
+[
+[
+"x",
+"sqrt(2)*sqrt(a)/2",
+[
+"a >= 0"
+]
+],
+[
+"y",
+"sqrt(2)*sqrt(a)/2",
+[
+"a >= 0"
+]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"a*x+y=1",
+"x+a*y=1"
+],
+"for": [
+"x",
+"y"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"1/(a + 1)",
+[
+"a != -1",
+"a != 1"
+]
+],
+[
+"y",
+"1/(a + 1)",
+[
+"a != -1",
+"a != 1"
+]
+]
+]
+],
+"special": [
+"a = -1",
+"a = 1"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"a*x+2*y=3",
+"2*x+a*y=3"
+],
+"for": [
+"x",
+"y"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"3/(a + 2)",
+[
+"a != -2",
+"a != 2"
+]
+],
+[
+"y",
+"3/(a + 2)",
+[
+"a != -2",
+"a != 2"
+]
+]
+]
+],
+"special": [
+"a = -2",
+"a = 2"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x+y=a",
+"x*y=1"
+],
+"for": [
+"x",
+"y"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"a/2 + sqrt((a - 2)*(a + 2))/2",
+[
+"a <= -2 or a >= 2"
+]
+],
+[
+"y",
+"a/2 - sqrt((a - 2)*(a + 2))/2",
+[
+"a <= -2 or a >= 2"
+]
+]
+],
+[
+[
+"x",
+"a/2 - sqrt((a - 2)*(a + 2))/2",
+[
+"a <= -2 or a >= 2"
+]
+],
+[
+"y",
+"a/2 + sqrt((a - 2)*(a + 2))/2",
+[
+"a <= -2 or a >= 2"
+]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"a*x=1",
+"x=2"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "none",
+"rows": [],
+"special": [
+"a = 1/2"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^2+y^2=1",
+"x*y=a"
+],
+"for": [
+"x",
+"y"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"-sqrt(2)*(sqrt(1 - 4*a^2) - 1)*sqrt(sqrt(1 - 4*a^2) + 1)/(4*a)",
+[
+"-1/2 <= a",
+"a <= 1/2",
+"a != 0"
+]
+],
+[
+"y",
+"sqrt(sqrt(1 - 4*a^2)/2 + 1/2)",
+[
+"-1/2 <= a",
+"a <= 1/2",
+"a != 0"
+]
+]
+],
+[
+[
+"x",
+"-sqrt(2)*sqrt(1 - sqrt(1 - 4*a^2))*(sqrt(1 - 4*a^2) + 1)/(4*a)",
+[
+"-1/2 <= a",
+"a <= 1/2",
+"a != 0"
+]
+],
+[
+"y",
+"-sqrt(1/2 - sqrt(1 - 4*a^2)/2)",
+[
+"-1/2 <= a",
+"a <= 1/2",
+"a != 0"
+]
+]
+],
+[
+[
+"x",
+"sqrt(2)*(sqrt(1 - 4*a^2) - 1)*sqrt(sqrt(1 - 4*a^2) + 1)/(4*a)",
+[
+"-1/2 <= a",
+"a <= 1/2",
+"a != 0"
+]
+],
+[
+"y",
+"-sqrt(sqrt(1 - 4*a^2)/2 + 1/2)",
+[
+"-1/2 <= a",
+"a <= 1/2",
+"a != 0"
+]
+]
+],
+[
+[
+"x",
+"sqrt(2)*sqrt(1 - sqrt(1 - 4*a^2))*(sqrt(1 - 4*a^2) + 1)/(4*a)",
+[
+"-1/2 <= a",
+"a <= 1/2",
+"a != 0"
+]
+],
+[
+"y",
+"sqrt(1/2 - sqrt(1 - 4*a^2)/2)",
+[
+"-1/2 <= a",
+"a <= 1/2",
+"a != 0"
+]
+]
+]
+],
+"special": [
+"a = 0"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x+y=1",
+"a*x+a*y=a"
+],
+"for": [
+"x",
+"y"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"1 - y",
+[]
+],
+[
+"y",
+"y",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x+a*y=2",
+"a*x+4*y=4"
+],
+"for": [
+"x",
+"y"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"4/(a + 2)",
+[
+"a != -2",
+"a != 2"
+]
+],
+[
+"y",
+"2/(a + 2)",
+[
+"a != -2",
+"a != 2"
+]
+]
+]
+],
+"special": [
+"a = -2",
+"a = 2"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x+y=a",
+"x-y=b"
+],
+"for": [
+"x",
+"y"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"a/2 + b/2",
+[]
+],
+[
+"y",
+"a/2 - b/2",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"(a-1)*x=0"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"0",
+[
+"a != 1"
+]
+]
+]
+],
+"special": [
+"a = 1"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"a*x=a"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"1",
+[
+"a != 0"
+]
+]
+]
+],
+"special": [
+"a = 0"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"a*(x-1)=0"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"1",
+[
+"a != 0"
+]
+]
+]
+],
+"special": [
+"a = 0"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"a*x+b=0"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"-b/a",
+[
+"a != 0"
+]
+]
+]
+],
+"special": [
+"a = 0 and b = 0"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"(a-2)*x=a-2"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"1",
+[
+"a != 2"
+]
+]
+]
+],
+"special": [
+"a = 2"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"exp(x)=x+1"
+],
+"places": 50
+},
+"expect": {
+"kind": "numeric",
+"rows": [
+[
+[
+"x",
+"0",
+[]
+]
+]
+],
+"complete": false
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"cos(x)=1-x^2/2"
+],
+"places": 50
+},
+"expect": {
+"kind": "numeric",
+"rows": [
+[
+[
+"x",
+"0",
+[]
+]
+]
+],
+"complete": false
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"exp(x)=x^2"
+],
+"places": 50
+},
+"expect": {
+"kind": "numeric",
+"rows": [
+[
+[
+"x",
+"-0.70346742249839165204981860185990213034292843103422",
+[]
+]
+]
+],
+"complete": false
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x*exp(x)=1"
+],
+"places": 50
+},
+"expect": {
+"kind": "numeric",
+"rows": [
+[
+[
+"x",
+"0.56714329040978387299996866221035554975381578718651",
+[]
+]
+]
+],
+"complete": false
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sin(x)=x^2"
+],
+"places": 50
+},
+"expect": {
+"kind": "numeric",
+"rows": [
+[
+[
+"x",
+"0",
+[]
+]
+],
+[
+[
+"x",
+"0.8767262153950624459721186431419281399716854514013",
+[]
+]
+]
+],
+"complete": false
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"cos(x)=x^2"
+],
+"places": 50
+},
+"expect": {
+"kind": "numeric",
+"rows": [
+[
+[
+"x",
+"-0.82413231230252242296095678577199110814268986674829",
+[]
+]
+],
+[
+[
+"x",
+"0.82413231230252242296095678577199110814268986674829",
+[]
+]
+]
+],
+"complete": false
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"ln(x)=-x"
+],
+"places": 50
+},
+"expect": {
+"kind": "numeric",
+"rows": [
+[
+[
+"x",
+"0.56714329040978387299996866221035554975381578718651",
+[]
+]
+]
+],
+"complete": false
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"exp(-x)=x"
+],
+"places": 50
+},
+"expect": {
+"kind": "numeric",
+"rows": [
+[
+[
+"x",
+"0.56714329040978387299996866221035554975381578718651",
+[]
+]
+]
+],
+"complete": false
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^3=exp(x)"
+],
+"places": 50
+},
+"expect": {
+"kind": "numeric",
+"rows": [
+[
+[
+"x",
+"1.8571838602078353364569809820627666999044153317889",
+[]
+]
+],
+[
+[
+"x",
+"4.5364036549735274216902190342161161138109511554061",
+[]
+]
+]
+],
+"complete": false
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"2^x=3*x"
+],
+"places": 50
+},
+"expect": {
+"kind": "numeric",
+"rows": [
+[
+[
+"x",
+"0.45782237323205505557388666806405540977777508323178",
+[]
+]
+],
+[
+[
+"x",
+"3.3131783804756348459965610195887836634584542978903",
+[]
+]
+]
+],
+"complete": false
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sin(x)=ln(x)"
+],
+"places": 50
+},
+"expect": {
+"kind": "numeric",
+"rows": [
+[
+[
+"x",
+"2.2191071489137460325957851882042901681753665565321",
+[]
+]
+]
+],
+"complete": false
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x+exp(x)=0"
+],
+"places": 50
+},
+"expect": {
+"kind": "numeric",
+"rows": [
+[
+[
+"x",
+"-0.56714329040978387299996866221035554975381578718651",
+[]
+]
+]
+],
+"complete": false
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"cos(x)=x*sqrt(2)"
+],
+"places": 50
+},
+"expect": {
+"kind": "numeric",
+"rows": [
+[
+[
+"x",
+"0.58825096995091620022368863436552049331185617949065",
+[]
+]
+]
+],
+"complete": false
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x*sin(x)=1"
+],
+"places": 50
+},
+"expect": {
+"kind": "numeric",
+"rows": [
+[
+[
+"x",
+"-1.1141571408719300873005251781692039039541013760494",
+[]
+]
+],
+[
+[
+"x",
+"-12.64553257878910795240798538668067580398251798321",
+[]
+]
+],
+[
+[
+"x",
+"-15.643997374773143101808792643828125498632340720112",
+[]
+]
+],
+[
+[
+"x",
+"-18.90248373034244521760822967518209890277839177146",
+[]
+]
+],
+[
+[
+"x",
+"-2.7726047082659912339535697214992792793222912257268",
+[]
+]
+],
+[
+[
+"x",
+"-21.945565498819684133520340353015476656672867191073",
+[]
+]
+],
+[
+[
+"x",
+"-25.172477611734379387331302035706859588754622900282",
+[]
+]
+],
+[
+[
+"x",
+"-28.238914350639001539413453359920778956245520204887",
+[]
+]
+],
+[
+[
+"x",
+"-31.447730694159906264917747695468657239842874286393",
+[]
+]
+],
+[
+[
+"x",
+"-34.528553601776307694541031042372866300073998847276",
+[]
+]
+],
+[
+[
+"x",
+"-37.725622131991385551974648669656177572650879703983",
+[]
+]
+],
+[
+[
+"x",
+"-40.816201970194121803400963688201870030723357164937",
+[]
+]
+],
+[
+[
+"x",
+"-44.00502378468411199627474658088231819872339395165",
+[]
+]
+],
+[
+[
+"x",
+"-47.102657984275716412162559860249092779200520376945",
+[]
+]
+],
+[
+[
+"x",
+"-50.285370268116922798061921803052691540478268267132",
+[]
+]
+],
+[
+[
+"x",
+"-53.388343335140110541400519033482957057297863461714",
+[]
+]
+],
+[
+[
+"x",
+"-56.566347041200545837771221794232726427954938974425",
+[]
+]
+],
+[
+[
+"x",
+"-59.673501776925919078622102738611309238794158230557",
+[]
+]
+],
+[
+[
+"x",
+"-6.4391172384172464617245148403108794786569650546726",
+[]
+]
+],
+[
+[
+"x",
+"-9.3172429414148096186012885135695115624498021823736",
+[]
+]
+],
+[
+[
+"x",
+"1.1141571408719300873005251781692039039541013760494",
+[]
+]
+],
+[
+[
+"x",
+"12.64553257878910795240798538668067580398251798321",
+[]
+]
+],
+[
+[
+"x",
+"15.643997374773143101808792643828125498632340720112",
+[]
+]
+],
+[
+[
+"x",
+"18.90248373034244521760822967518209890277839177146",
+[]
+]
+],
+[
+[
+"x",
+"2.7726047082659912339535697214992792793222912257268",
+[]
+]
+],
+[
+[
+"x",
+"21.945565498819684133520340353015476656672867191073",
+[]
+]
+],
+[
+[
+"x",
+"25.172477611734379387331302035706859588754622900282",
+[]
+]
+],
+[
+[
+"x",
+"28.238914350639001539413453359920778956245520204887",
+[]
+]
+],
+[
+[
+"x",
+"31.447730694159906264917747695468657239842874286393",
+[]
+]
+],
+[
+[
+"x",
+"34.528553601776307694541031042372866300073998847276",
+[]
+]
+],
+[
+[
+"x",
+"37.725622131991385551974648669656177572650879703983",
+[]
+]
+],
+[
+[
+"x",
+"40.816201970194121803400963688201870030723357164937",
+[]
+]
+],
+[
+[
+"x",
+"44.00502378468411199627474658088231819872339395165",
+[]
+]
+],
+[
+[
+"x",
+"47.102657984275716412162559860249092779200520376945",
+[]
+]
+],
+[
+[
+"x",
+"50.285370268116922798061921803052691540478268267132",
+[]
+]
+],
+[
+[
+"x",
+"53.388343335140110541400519033482957057297863461714",
+[]
+]
+],
+[
+[
+"x",
+"56.566347041200545837771221794232726427954938974425",
+[]
+]
+],
+[
+[
+"x",
+"59.673501776925919078622102738611309238794158230557",
+[]
+]
+],
+[
+[
+"x",
+"6.4391172384172464617245148403108794786569650546726",
+[]
+]
+],
+[
+[
+"x",
+"9.3172429414148096186012885135695115624498021823736",
+[]
+]
+]
+],
+"complete": false
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"tan(x)=2*x"
+],
+"places": 50
+},
+"expect": {
+"kind": "numeric",
+"rows": [
+[
+[
+"x",
+"-1.1655611852072113068339179779585606691345388476931",
+[]
+]
+],
+[
+[
+"x",
+"-10.949943648541159333171498642484171475913220941336",
+[]
+]
+],
+[
+[
+"x",
+"-14.101725133565873242806989831813014670556929969387",
+[]
+]
+],
+[
+[
+"x",
+"-23.540708292305150111777112278284788983826367733573",
+[]
+]
+],
+[
+[
+"x",
+"-4.6042167772005765145959724722904793168277917360571",
+[]
+]
+],
+[
+[
+"x",
+"-7.7898837511445727736685457614731204170052260573799",
+[]
+]
+],
+[
+[
+"x",
+"0",
+[]
+]
+],
+[
+[
+"x",
+"1.1655611852072113068339179779585606691345388476931",
+[]
+]
+],
+[
+[
+"x",
+"10.949943648541159333171498642484171475913220941336",
+[]
+]
+],
+[
+[
+"x",
+"14.101725133565873242806989831813014670556929969387",
+[]
+]
+],
+[
+[
+"x",
+"23.540708292305150111777112278284788983826367733573",
+[]
+]
+],
+[
+[
+"x",
+"4.6042167772005765145959724722904793168277917360571",
+[]
+]
+],
+[
+[
+"x",
+"7.7898837511445727736685457614731204170052260573799",
+[]
+]
+]
+],
+"complete": false
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"exp(x)=sin(x)"
+],
+"places": 50
+},
+"expect": {
+"kind": "numeric",
+"rows": [
+[
+[
+"x",
+"-100.53096491487338363080458826494409229430942075813",
+[]
+]
+],
+[
+[
+"x",
+"-103.67255756846317686926723164822359517850659018032",
+[]
+]
+],
+[
+[
+"x",
+"-106.81415022205297010772987503150309806270375957871",
+[]
+]
+],
+[
+[
+"x",
+"-109.95574287564276334619251841478260094690092897813",
+[]
+]
+],
+[
+[
+"x",
+"-113.0973355292325565846551617980621038310980983775",
+[]
+]
+],
+[
+[
+"x",
+"-116.23892818282234982311780518134160671529526777688",
+[]
+]
+],
+[
+[
+"x",
+"-119.38052083641214306158044856462110959949243717625",
+[]
+]
+],
+[
+[
+"x",
+"-12.566367127004655117459326383848043558240236962221",
+[]
+]
+],
+[
+[
+"x",
+"-122.52211349000193630004309194790061248368960657563",
+[]
+]
+],
+[
+[
+"x",
+"-125.663706143591729538505735331180115367886775975",
+[]
+]
+],
+[
+[
+"x",
+"-15.707963418650671020314699062791692195898739100111",
+[]
+]
+],
+[
+[
+"x",
+"-18.8495559150263472522844472809686652987779373508",
+[]
+]
+],
+[
+[
+"x",
+"-21.991148575409979514907857885594805552910450332557",
+[]
+]
+],
+[
+[
+"x",
+"-25.132741228706184350991589854377018346642949201311",
+[]
+]
+],
+[
+[
+"x",
+"-28.274333882308664694681390818169803858617025045711",
+[]
+]
+],
+[
+[
+"x",
+"-3.1830630119333635919391869956363945576811488121588",
+[]
+]
+],
+[
+[
+"x",
+"-31.415926535897909673615750591340852042964999499713",
+[]
+]
+],
+[
+[
+"x",
+"-34.557519189487726604520836569305836777083310383222",
+[]
+]
+],
+[
+[
+"x",
+"-37.699111843077518819140208769193257371455053013061",
+[]
+]
+],
+[
+[
+"x",
+"-40.840704496667312101847131588305115059668126860531",
+[]
+]
+],
+[
+[
+"x",
+"-43.982297150257105338397806296405059256118192839613",
+[]
+]
+],
+[
+[
+"x",
+"-47.123889803846898576943073337736664503825325476955",
+[]
+]
+],
+[
+[
+"x",
+"-50.265482457436691815402146229010449968589456165572",
+[]
+]
+],
+[
+[
+"x",
+"-53.407075111026485053864943907239649377590326690308",
+[]
+]
+],
+[
+[
+"x",
+"-56.548667764616278292327580622829807563313733701179",
+[]
+]
+],
+[
+[
+"x",
+"-59.690260418206071530790224294246292797535902241594",
+[]
+]
+],
+[
+[
+"x",
+"-6.2813143662107954869842210466630192509299809815424",
+[]
+]
+],
+[
+[
+"x",
+"-62.83185307179586476925286766507426767768910395246",
+[]
+]
+],
+[
+[
+"x",
+"-65.973445725385658007715511048891849875312100594677",
+[]
+]
+],
+[
+[
+"x",
+"-69.115038378975451246178154432148100244039459605438",
+[]
+]
+],
+[
+[
+"x",
+"-72.256631032565244484640797815428607960539568490741",
+[]
+]
+],
+[
+[
+"x",
+"-75.398223686155037723103441198708067421995729865135",
+[]
+]
+],
+[
+[
+"x",
+"-78.539816339744830961566084581987572182659679974253",
+[]
+]
+],
+[
+[
+"x",
+"-81.681408993334624200028727965267074985767367287354",
+[]
+]
+],
+[
+[
+"x",
+"-84.823001646924417438491371348546577873468730937657",
+[]
+]
+],
+[
+[
+"x",
+"-87.964594300514210676954014731826080757514470373092",
+[]
+]
+],
+[
+[
+"x",
+"-9.4248586537754136567567718832858834443991791018078",
+[]
+]
+],
+[
+[
+"x",
+"-91.106186954104003915416658115105583641718183654551",
+[]
+]
+],
+[
+[
+"x",
+"-94.247779607693797153879301498385086525915070267141",
+[]
+]
+],
+[
+[
+"x",
+"-97.389372261283590392341944881664589410112251886841",
+[]
+]
+]
+],
+"complete": false
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^x=x"
+],
+"places": 50
+},
+"expect": {
+"kind": "numeric",
+"rows": [
+[
+[
+"x",
+"1",
+[]
+]
+]
+],
+"complete": false
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"ln(x)=x-2"
+],
+"places": 50
+},
+"expect": {
+"kind": "numeric",
+"rows": [
+[
+[
+"x",
+"0.15859433956303936215339534198751389394962868562236",
+[]
+]
+],
+[
+[
+"x",
+"3.1461932206205825852370610285213682528886620461825",
+[]
+]
+]
+],
+"complete": false
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"1/x=sin(x)"
+],
+"places": 50
+},
+"expect": {
+"kind": "numeric",
+"rows": [
+[
+[
+"x",
+"-1.1141571408719300873005251781692039039541013760494",
+[]
+]
+],
+[
+[
+"x",
+"-12.64553257878910795240798538668067580398251798321",
+[]
+]
+],
+[
+[
+"x",
+"-15.643997374773143101808792643828125498632340720112",
+[]
+]
+],
+[
+[
+"x",
+"-18.90248373034244521760822967518209890277839177146",
+[]
+]
+],
+[
+[
+"x",
+"-2.7726047082659912339535697214992792793222912257268",
+[]
+]
+],
+[
+[
+"x",
+"-21.945565498819684133520340353015476656672867191073",
+[]
+]
+],
+[
+[
+"x",
+"-25.172477611734379387331302035706859588754622900282",
+[]
+]
+],
+[
+[
+"x",
+"-28.238914350639001539413453359920778956245520204887",
+[]
+]
+],
+[
+[
+"x",
+"-31.447730694159906264917747695468657239842874286393",
+[]
+]
+],
+[
+[
+"x",
+"-34.528553601776307694541031042372866300073998847276",
+[]
+]
+],
+[
+[
+"x",
+"-37.725622131991385551974648669656177572650879703983",
+[]
+]
+],
+[
+[
+"x",
+"-40.816201970194121803400963688201870030723357164937",
+[]
+]
+],
+[
+[
+"x",
+"-44.00502378468411199627474658088231819872339395165",
+[]
+]
+],
+[
+[
+"x",
+"-47.102657984275716412162559860249092779200520376945",
+[]
+]
+],
+[
+[
+"x",
+"-50.285370268116922798061921803052691540478268267132",
+[]
+]
+],
+[
+[
+"x",
+"-53.388343335140110541400519033482957057297863461714",
+[]
+]
+],
+[
+[
+"x",
+"-56.566347041200545837771221794232726427954938974425",
+[]
+]
+],
+[
+[
+"x",
+"-59.673501776925919078622102738611309238794158230557",
+[]
+]
+],
+[
+[
+"x",
+"-6.4391172384172464617245148403108794786569650546726",
+[]
+]
+],
+[
+[
+"x",
+"-9.3172429414148096186012885135695115624498021823736",
+[]
+]
+],
+[
+[
+"x",
+"1.1141571408719300873005251781692039039541013760494",
+[]
+]
+],
+[
+[
+"x",
+"12.64553257878910795240798538668067580398251798321",
+[]
+]
+],
+[
+[
+"x",
+"15.643997374773143101808792643828125498632340720112",
+[]
+]
+],
+[
+[
+"x",
+"18.90248373034244521760822967518209890277839177146",
+[]
+]
+],
+[
+[
+"x",
+"2.7726047082659912339535697214992792793222912257268",
+[]
+]
+],
+[
+[
+"x",
+"21.945565498819684133520340353015476656672867191073",
+[]
+]
+],
+[
+[
+"x",
+"25.172477611734379387331302035706859588754622900282",
+[]
+]
+],
+[
+[
+"x",
+"28.238914350639001539413453359920778956245520204887",
+[]
+]
+],
+[
+[
+"x",
+"31.447730694159906264917747695468657239842874286393",
+[]
+]
+],
+[
+[
+"x",
+"34.528553601776307694541031042372866300073998847276",
+[]
+]
+],
+[
+[
+"x",
+"37.725622131991385551974648669656177572650879703983",
+[]
+]
+],
+[
+[
+"x",
+"40.816201970194121803400963688201870030723357164937",
+[]
+]
+],
+[
+[
+"x",
+"44.00502378468411199627474658088231819872339395165",
+[]
+]
+],
+[
+[
+"x",
+"47.102657984275716412162559860249092779200520376945",
+[]
+]
+],
+[
+[
+"x",
+"50.285370268116922798061921803052691540478268267132",
+[]
+]
+],
+[
+[
+"x",
+"53.388343335140110541400519033482957057297863461714",
+[]
+]
+],
+[
+[
+"x",
+"56.566347041200545837771221794232726427954938974425",
+[]
+]
+],
+[
+[
+"x",
+"59.673501776925919078622102738611309238794158230557",
+[]
+]
+],
+[
+[
+"x",
+"6.4391172384172464617245148403108794786569650546726",
+[]
+]
+],
+[
+[
+"x",
+"9.3172429414148096186012885135695115624498021823736",
+[]
+]
+]
+],
+"complete": false
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"exp(x)=0"
+],
+"places": 50
+},
+"expect": {
+"kind": "none",
+"rows": []
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sin(x)=x+1"
+],
+"places": 50
+},
+"expect": {
+"kind": "numeric",
+"rows": [
+[
+[
+"x",
+"-1.9345632107520242675632614537688500276233028493533",
+[]
+]
+]
+],
+"complete": false
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x=cos(x)^2"
+],
+"places": 50
+},
+"expect": {
+"kind": "numeric",
+"rows": [
+[
+[
+"x",
+"0.64171437087288265839856530031652237185271781360384",
+[]
+]
+]
+],
+"complete": false
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"exp(x)=-x^2"
+],
+"places": 50
+},
+"expect": {
+"kind": "none",
+"rows": []
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sin(x)+cos(x)=x"
+],
+"places": 50
+},
+"expect": {
+"kind": "numeric",
+"rows": [
+[
+[
+"x",
+"1.2587281774926764586391391659652309706518781824732",
+[]
+]
+]
+],
+"complete": false
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^5+exp(x)=0"
+],
+"places": 50
+},
+"expect": {
+"kind": "numeric",
+"rows": [
+[
+[
+"x",
+"-0.84457986749554782558237451852909199364223456755365",
+[]
+]
+]
+],
+"complete": false
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"cos(x)=0"
+]
+},
+"expect": {
+"kind": "family",
+"rows": [],
+"families": [
+"2*pi*n + 3*pi/2",
+"2*pi*n + pi/2"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sin(2*x)=1"
+]
+},
+"expect": {
+"kind": "family",
+"rows": [],
+"families": [
+"pi*n + pi/4"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"2*cos(x)^2-1=0"
+]
+},
+"expect": {
+"kind": "family",
+"rows": [],
+"families": [
+"2*pi*n + 3*pi/4",
+"2*pi*n + 5*pi/4",
+"2*pi*n + 7*pi/4",
+"2*pi*n + pi/4"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"pi^x=x+2"
+],
+"places": 50
+},
+"expect": {
+"kind": "numeric",
+"rows": [
+[
+[
+"x",
+"-1.8843346523654608166151973487222775164652794173002",
+[]
+]
+],
+[
+[
+"x",
+"0.94293687318353030796867665480834651461338019353838",
+[]
+]
+]
+],
+"complete": false
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sin(x)^2=1/4"
+]
+},
+"expect": {
+"kind": "family",
+"rows": [],
+"families": [
+"2*pi*n + 11*pi/6",
+"2*pi*n + 5*pi/6",
+"2*pi*n + 7*pi/6",
+"2*pi*n + pi/6"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"tan(2*x)=1"
+]
+},
+"expect": {
+"kind": "family",
+"rows": [],
+"families": [
+"pi*n/2 + pi/8"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sin(x)=cos(x)"
+]
+},
+"expect": {
+"kind": "family",
+"rows": [],
+"families": [
+"2*pi*n + 5*pi/4",
+"2*pi*n + pi/4"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"cos(x)=-1"
+]
+},
+"expect": {
+"kind": "family",
+"rows": [],
+"families": [
+"2*pi*n + pi"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"2*sin(x)^2-3*sin(x)+1=0"
+]
+},
+"expect": {
+"kind": "family",
+"rows": [],
+"families": [
+"2*pi*n + 5*pi/6",
+"2*pi*n + pi/2",
+"2*pi*n + pi/6"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sin(3*x)=0"
+]
+},
+"expect": {
+"kind": "family",
+"rows": [],
+"families": [
+"2*pi*n/3",
+"2*pi*n/3 + pi/3"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"cos(x/2)=1/2"
+]
+},
+"expect": {
+"kind": "family",
+"rows": [],
+"families": [
+"4*pi*n + 10*pi/3",
+"4*pi*n + 2*pi/3"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sin(x)+sin(3*x)=0"
+]
+},
+"expect": {
+"kind": "family",
+"rows": [],
+"families": [
+"2*pi*n",
+"2*pi*n + 3*pi/2",
+"2*pi*n + pi",
+"2*pi*n + pi/2"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sin(x)=1/(x-3)"
+],
+"places": 50
+},
+"expect": {
+"kind": "numeric",
+"rows": [
+[
+[
+"x",
+"-0.30718054335353687906285530418985846785257769204069",
+[]
+]
+],
+[
+[
+"x",
+"-12.630392261328906392468956168452696632410984239772",
+[]
+]
+],
+[
+[
+"x",
+"-15.654330704797680862934905645395264890579877046771",
+[]
+]
+],
+[
+[
+"x",
+"-18.895243833940423799228765358990332857603004644127",
+[]
+]
+],
+[
+[
+"x",
+"-2.9733915799454656379231622663474618370844711375804",
+[]
+]
+],
+[
+[
+"x",
+"-21.951059379223063506595469867387314643160610353836",
+[]
+]
+],
+[
+[
+"x",
+"-25.168249653437403140278091394870559362592735066098",
+[]
+]
+],
+[
+[
+"x",
+"-28.242320548734337403580461172987294286485782823855",
+[]
+]
+],
+[
+[
+"x",
+"-31.444962437143987915346054839414553204333231301028",
+[]
+]
+],
+[
+[
+"x",
+"-34.530871303981980547934213021734166753345852994298",
+[]
+]
+],
+[
+[
+"x",
+"-37.723670055128375452028193208938405984568505268585",
+[]
+]
+],
+[
+[
+"x",
+"-40.817880781604743714729575160417268786824361972522",
+[]
+]
+],
+[
+[
+"x",
+"-44.0035737335757803938980084697112231181307671548",
+[]
+]
+],
+[
+[
+"x",
+"-47.103929964309405886541380769855716903501156138314",
+[]
+]
+],
+[
+[
+"x",
+"-50.284250830745136405860256295931028138888533204159",
+[]
+]
+],
+[
+[
+"x",
+"-53.389340333204914400583650387510271487647122124318",
+[]
+]
+],
+[
+[
+"x",
+"-56.565456807021213589743560413140212652905359747003",
+[]
+]
+],
+[
+[
+"x",
+"-59.674304238928448492975058443655229005240840104027",
+[]
+]
+],
+[
+[
+"x",
+"-6.3898852271372246547017031703834886444157809993162",
+[]
+]
+],
+[
+[
+"x",
+"-62.847040367045323216675328788697863287087787092066",
+[]
+]
+],
+[
+[
+"x",
+"-9.3436759370849204643951788451674550806122562645195",
+[]
+]
+],
+[
+[
+"x",
+"12.669968777763417577780395227246244156706728634157",
+[]
+]
+],
+[
+[
+"x",
+"15.62869554043456557071926470586324846988666226537",
+[]
+]
+],
+[
+[
+"x",
+"18.912441269033886244766846074988044510752367155043",
+[]
+]
+],
+[
+[
+"x",
+"21.938321015820723532541712096578391941782527579942",
+[]
+]
+],
+[
+[
+"x",
+"25.177846562076586711143146812940157285497827825433",
+[]
+]
+],
+[
+[
+"x",
+"28.234695523539048255530351394327747317342609865043",
+[]
+]
+],
+[
+[
+"x",
+"31.451081825185130857185119992765399999286848484373",
+[]
+]
+],
+[
+[
+"x",
+"34.525793810083323411157162067542278225797150046846",
+[]
+]
+],
+[
+[
+"x",
+"37.727911106103919679537835476713298068630529366053",
+[]
+]
+],
+[
+[
+"x",
+"40.814256360706165326418177643545913208198546144505",
+[]
+]
+],
+[
+[
+"x",
+"44.006685835203698608877428822686755593995076465649",
+[]
+]
+],
+[
+[
+"x",
+"47.101212746890796178673016567980453273076859772641",
+[]
+]
+],
+[
+[
+"x",
+"50.286631660010669501697788443478611853474973141417",
+[]
+]
+],
+[
+[
+"x",
+"53.387227508627647996615109440133952217388836152233",
+[]
+]
+],
+[
+[
+"x",
+"56.567336941565428495274666220667456311391928869927",
+[]
+]
+],
+[
+[
+"x",
+"59.672614295613666121708260105593375504904536287919",
+[]
+]
+],
+[
+[
+"x",
+"6.5673157042874258033988476081788932319610480269109",
+[]
+]
+],
+[
+[
+"x",
+"62.848562688398307803304418896552615369672660290014",
+[]
+]
+],
+[
+[
+"x",
+"9.2644614761854184398394137400155921622197271075271",
+[]
+]
+]
+],
+"complete": false
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"tan(x)=sin(x)"
+]
+},
+"expect": {
+"kind": "family",
+"rows": [],
+"families": [
+"2*pi*n",
+"2*pi*n + pi"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"cos(2*x)=cos(x)"
+]
+},
+"expect": {
+"kind": "family",
+"rows": [],
+"families": [
+"2*pi*n",
+"2*pi*n + 2*pi/3",
+"2*pi*n + 4*pi/3"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sin(x)^2-cos(x)^2=1/2"
+]
+},
+"expect": {
+"kind": "family",
+"rows": [],
+"families": [
+"2*pi*n + 2*pi/3",
+"2*pi*n + 4*pi/3",
+"2*pi*n + 5*pi/3",
+"2*pi*n + pi/3"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"3*tan(x)^2-1=0"
+]
+},
+"expect": {
+"kind": "family",
+"rows": [],
+"families": [
+"pi*n + 5*pi/6",
+"pi*n + pi/6"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sin(x)*cos(x)=1/4"
+]
+},
+"expect": {
+"kind": "family",
+"rows": [],
+"families": [
+"pi*n + 5*pi/12",
+"pi*n + pi/12"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sin(x-pi/4)=0"
+]
+},
+"expect": {
+"kind": "family",
+"rows": [],
+"families": [
+"2*pi*n + 5*pi/4",
+"2*pi*n + pi/4"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"cos(x)+cos(2*x)+1=0"
+]
+},
+"expect": {
+"kind": "family",
+"rows": [],
+"families": [
+"2*pi*n + 2*pi/3",
+"2*pi*n + 3*pi/2",
+"2*pi*n + 4*pi/3",
+"2*pi*n + pi/2"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"exp(sin(x))=1"
+]
+},
+"expect": {
+"kind": "family",
+"rows": [],
+"families": [
+"2*pi*n",
+"2*pi*n + pi"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sin(x)^4+cos(x)^4=1"
+]
+},
+"expect": {
+"kind": "family",
+"rows": [],
+"families": [
+"pi*n/2"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"1/sin(x)=2"
+]
+},
+"expect": {
+"kind": "family",
+"rows": [],
+"families": [
+"2*pi*n + 5*pi/6",
+"2*pi*n + pi/6"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sin(x)=sqrt(3)/2"
+]
+},
+"expect": {
+"kind": "family",
+"rows": [],
+"families": [
+"2*pi*n + 2*pi/3",
+"2*pi*n + pi/3"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"cos(x)^2=a"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "family",
+"rows": [],
+"families": [
+"2*pi*n + acos(-sqrt(a))",
+"2*pi*n + acos(sqrt(a))",
+"2*pi*n - acos(-sqrt(a))",
+"2*pi*n - acos(sqrt(a))"
+],
+"conditions": [
+"0 <= a",
+"a <= 1"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"2*sin(x)+a=0"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "family",
+"rows": [],
+"families": [
+"2*pi*n + asin(a/2) + pi",
+"2*pi*n - asin(a/2)"
+],
+"conditions": [
+"-2 <= a",
+"a <= 2"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"tan(x)=a"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "family",
+"rows": [],
+"families": [
+"pi*n + atan(a)"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sin(a*x)=0"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "family",
+"rows": [],
+"families": [
+"(2*pi*n + pi)/a",
+"2*pi*n/a"
+],
+"conditions": [
+"a != 0"
+],
+"special": [
+"a = 0"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"(x-2)^2*exp(x)=0"
+],
+"places": 50
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"2",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sin(pi*x)=x/3"
+],
+"places": 50
+},
+"expect": {
+"kind": "numeric",
+"rows": [
+[
+[
+"x",
+"-0.90271166233822028000292906263551081727932123260008",
+[]
+]
+],
+[
+[
+"x",
+"-2.273789001704619644626589193412301128413707196728",
+[]
+]
+],
+[
+[
+"x",
+"-2.6543143863300450122116006356767596386522637296773",
+[]
+]
+],
+[
+[
+"x",
+"0",
+[]
+]
+],
+[
+[
+"x",
+"0.90271166233822028000292906263551081727932123260008",
+[]
+]
+],
+[
+[
+"x",
+"2.273789001704619644626589193412301128413707196728",
+[]
+]
+],
+[
+[
+"x",
+"2.6543143863300450122116006356767596386522637296773",
+[]
+]
+]
+],
+"complete": false
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"exp(x)=1+x+x^2/2"
+],
+"places": 50
+},
+"expect": {
+"kind": "numeric",
+"rows": [
+[
+[
+"x",
+"0",
+[]
+]
+]
+],
+"complete": false
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sqrt(x)=ln(x)+1"
+],
+"places": 50
+},
+"expect": {
+"kind": "numeric",
+"rows": [
+[
+[
+"x",
+"1",
+[]
+]
+],
+[
+[
+"x",
+"12.340202362543948754814430874194397443897733986602",
+[]
+]
+]
+],
+"complete": false
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"2^x+3^x=5^x"
+],
+"places": 50
+},
+"expect": {
+"kind": "numeric",
+"rows": [
+[
+[
+"x",
+"1",
+[]
+]
+]
+],
+"complete": false
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x*ln(x)=x"
+],
+"places": 50
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"e",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"exp(x)=1/x"
+],
+"places": 50
+},
+"expect": {
+"kind": "numeric",
+"rows": [
+[
+[
+"x",
+"0.56714329040978387299996866221035554975381578718651",
+[]
+]
+]
+],
+"complete": false
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"cos(x)=exp(-x)*x"
+],
+"places": 50
+},
+"expect": {
+"kind": "numeric",
+"rows": [
+[
+[
+"x",
+"1.2010606007342119750993085470974787600185354686007",
+[]
+]
+],
+[
+[
+"x",
+"10.99575871599425213226873855488143058110611267394",
+[]
+]
+],
+[
+[
+"x",
+"102.10176124166828025003590995658384373640800501539",
+[]
+]
+],
+[
+[
+"x",
+"105.24335389525807348849855333986334662060517489975",
+[]
+]
+],
+[
+[
+"x",
+"108.38494654884786672696119672314284950480234427752",
+[]
+]
+],
+[
+[
+"x",
+"111.52653920243765996542384010642235238899951367786",
+[]
+]
+],
+[
+[
+"x",
+"114.66813185602745320388648348970185527319668307719",
+[]
+]
+],
+[
+[
+"x",
+"117.80972450961724644234912687298135815739385247657",
+[]
+]
+],
+[
+[
+"x",
+"120.95131716320703968081177025626086104159102187594",
+[]
+]
+],
+[
+[
+"x",
+"124.09290981679683291927441363954036392578819127532",
+[]
+]
+],
+[
+[
+"x",
+"14.137156692356142527889584308600553665328479144676",
+[]
+]
+],
+[
+[
+"x",
+"17.278760136049306427693625326934416589081773371184",
+[]
+]
+],
+[
+[
+"x",
+"20.420352220688633993018382076565218681764482242682",
+[]
+]
+],
+[
+[
+"x",
+"23.56194490330189123914508652297042421392159974607",
+[]
+]
+],
+[
+[
+"x",
+"26.703537555445732265346092117187652230511267372305",
+[]
+]
+],
+[
+[
+"x",
+"29.845130209106296369841774203036830367180236589315",
+[]
+]
+],
+[
+[
+"x",
+"32.9867228626926732684169645111698973981351397234",
+[]
+]
+],
+[
+[
+"x",
+"36.128315516282629613205542223404010462742649204747",
+[]
+]
+],
+[
+[
+"x",
+"39.269908169872415134560403035667904132026702861692",
+[]
+]
+],
+[
+[
+"x",
+"4.7533862882666281847583738060069577872389582505472",
+[]
+]
+],
+[
+[
+"x",
+"42.411500823462208735404253454828214089824175082002",
+[]
+]
+],
+[
+[
+"x",
+"45.55309347705200195695832995412585829389955168486",
+[]
+]
+],
+[
+[
+"x",
+"48.69468613064179519620561804078247447169232875614",
+[]
+]
+],
+[
+[
+"x",
+"51.836278784231588434632022060237386883704124329233",
+[]
+]
+],
+[
+[
+"x",
+"54.977871437821381673096332254281088922007253097233",
+[]
+]
+],
+[
+[
+"x",
+"58.119464091411174911558899253648917203092138580814",
+[]
+]
+],
+[
+[
+"x",
+"61.261056745000968150021546125951004897936171162601",
+[]
+]
+],
+[
+[
+"x",
+"64.402649398590761388484189350324414857370563411045",
+[]
+]
+],
+[
+[
+"x",
+"67.544242052180554626946832740822277697330263260782",
+[]
+]
+],
+[
+[
+"x",
+"7.8509245436351579554805922702918190150727547461527",
+[]
+]
+],
+[
+[
+"x",
+"70.685834705770347865409476123774661375530277847448",
+[]
+]
+],
+[
+[
+"x",
+"73.827427359360141103872119507068956591154148760104",
+[]
+]
+],
+[
+[
+"x",
+"76.969020012949934342334762890347791882532551417089",
+[]
+]
+],
+[
+[
+"x",
+"80.110612666539727580797406273627324841500920341712",
+[]
+]
+],
+[
+[
+"x",
+"83.252205320129520819260049656906826373092038051617",
+[]
+]
+],
+[
+[
+"x",
+"86.393797973719314057722693040186329318029109288243",
+[]
+]
+],
+[
+[
+"x",
+"89.535390627309107296185336423465832199502574721021",
+[]
+]
+],
+[
+[
+"x",
+"92.67698328089890053464797980674533508382171967336",
+[]
+]
+],
+[
+[
+"x",
+"95.818575934488693773110623190024837968013433350759",
+[]
+]
+],
+[
+[
+"x",
+"98.960168588078487011573266573304340852210846494021",
+[]
+]
+]
+],
+"complete": false
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"atan(x)=1/x"
+],
+"places": 50
+},
+"expect": {
+"kind": "numeric",
+"rows": [
+[
+[
+"x",
+"-1.1623398327848782039301044440692812798191710478498",
+[]
+]
+],
+[
+[
+"x",
+"1.1623398327848782039301044440692812798191710478498",
+[]
+]
+]
+],
+"complete": false
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^3=1"
+],
+"domain": "complex",
+"places": 50
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"-1/2 + sqrt(3)*i/2",
+[]
+]
+],
+[
+[
+"x",
+"-1/2 - sqrt(3)*i/2",
+[]
+]
+],
+[
+[
+"x",
+"1",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^4=-1"
+],
+"domain": "complex",
+"places": 50
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"-sqrt(2)/2 + sqrt(2)*i/2",
+[]
+]
+],
+[
+[
+"x",
+"-sqrt(2)/2 - sqrt(2)*i/2",
+[]
+]
+],
+[
+[
+"x",
+"sqrt(2)/2 + sqrt(2)*i/2",
+[]
+]
+],
+[
+[
+"x",
+"sqrt(2)/2 - sqrt(2)*i/2",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^6=1"
+],
+"domain": "complex",
+"places": 50
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"-1",
+[]
+]
+],
+[
+[
+"x",
+"-1/2 + sqrt(3)*i/2",
+[]
+]
+],
+[
+[
+"x",
+"-1/2 - sqrt(3)*i/2",
+[]
+]
+],
+[
+[
+"x",
+"1",
+[]
+]
+],
+[
+[
+"x",
+"1/2 + sqrt(3)*i/2",
+[]
+]
+],
+[
+[
+"x",
+"1/2 - sqrt(3)*i/2",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^2+x+1=0"
+],
+"domain": "complex",
+"places": 50
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"-1/2 + sqrt(3)*i/2",
+[]
+]
+],
+[
+[
+"x",
+"-1/2 - sqrt(3)*i/2",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^8=1"
+],
+"domain": "complex",
+"places": 50
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"-1",
+[]
+]
+],
+[
+[
+"x",
+"-i",
+[]
+]
+],
+[
+[
+"x",
+"-sqrt(2)/2 + sqrt(2)*i/2",
+[]
+]
+],
+[
+[
+"x",
+"-sqrt(2)/2 - sqrt(2)*i/2",
+[]
+]
+],
+[
+[
+"x",
+"1",
+[]
+]
+],
+[
+[
+"x",
+"i",
+[]
+]
+],
+[
+[
+"x",
+"sqrt(2)/2 + sqrt(2)*i/2",
+[]
+]
+],
+[
+[
+"x",
+"sqrt(2)/2 - sqrt(2)*i/2",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^5-1=0"
+],
+"domain": "complex",
+"places": 50
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"-1/4 + sqrt(5)/4 + i*sqrt(sqrt(5)/8 + 5/8)",
+[]
+]
+],
+[
+[
+"x",
+"-1/4 + sqrt(5)/4 - i*sqrt(sqrt(5)/8 + 5/8)",
+[]
+]
+],
+[
+[
+"x",
+"-sqrt(5)/4 - 1/4 + i*sqrt(5/8 - sqrt(5)/8)",
+[]
+]
+],
+[
+[
+"x",
+"-sqrt(5)/4 - 1/4 - i*sqrt(5/8 - sqrt(5)/8)",
+[]
+]
+],
+[
+[
+"x",
+"1",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^4+4=0"
+],
+"domain": "complex",
+"places": 50
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"-1 + i",
+[]
+]
+],
+[
+[
+"x",
+"-1 - i",
+[]
+]
+],
+[
+[
+"x",
+"1 + i",
+[]
+]
+],
+[
+[
+"x",
+"1 - i",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^3+8=0"
+],
+"domain": "complex",
+"places": 50
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"-2",
+[]
+]
+],
+[
+[
+"x",
+"1 + sqrt(3)*i",
+[]
+]
+],
+[
+[
+"x",
+"1 - sqrt(3)*i",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^2-2*x+5=0"
+],
+"domain": "complex",
+"places": 50
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"1 + 2*i",
+[]
+]
+],
+[
+[
+"x",
+"1 - 2*i",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^8+x^4+1=0"
+],
+"domain": "complex",
+"places": 50
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"-1/2 + sqrt(3)*i/2",
+[]
+]
+],
+[
+[
+"x",
+"-1/2 - sqrt(3)*i/2",
+[]
+]
+],
+[
+[
+"x",
+"-sqrt(3)/2 + i/2",
+[]
+]
+],
+[
+[
+"x",
+"-sqrt(3)/2 - i/2",
+[]
+]
+],
+[
+[
+"x",
+"1/2 + sqrt(3)*i/2",
+[]
+]
+],
+[
+[
+"x",
+"1/2 - sqrt(3)*i/2",
+[]
+]
+],
+[
+[
+"x",
+"sqrt(3)/2 + i/2",
+[]
+]
+],
+[
+[
+"x",
+"sqrt(3)/2 - i/2",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^7-x-1=0"
+],
+"domain": "complex",
+"places": 50
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"1.1127756842787054706297040205710929356068592718553",
+[]
+]
+],
+[
+[
+"x",
+"{\"re\": {\"approx\": \"-0.36362351932918044477983452572310399484611860158213\"}, \"im\": {\"approx\": \"-0.95256119526103300089965461673100408543786931692096\"}}",
+[]
+]
+],
+[
+[
+"x",
+"{\"re\": {\"approx\": \"-0.36362351932918044477983452572310399484611860158213\"}, \"im\": {\"approx\": \"0.95256119526103300089965461673100408543786931692096\"}}",
+[]
+]
+],
+[
+[
+"x",
+"{\"re\": {\"approx\": \"-0.80985780059413884164104728974788668295002247935095\"}, \"im\": {\"approx\": \"-0.26286964585124300736756092616872472431997122522306\"}}",
+[]
+]
+],
+[
+[
+"x",
+"{\"re\": {\"approx\": \"-0.80985780059413884164104728974788668295002247935095\"}, \"im\": {\"approx\": \"0.26286964585124300736756092616872472431997122522306\"}}",
+[]
+]
+],
+[
+[
+"x",
+"{\"re\": {\"approx\": \"0.61709347778396655110602980518544420999271144500543\"}, \"im\": {\"approx\": \"-0.90086495194890919551128750477898232261708209062559\"}}",
+[]
+]
+],
+[
+[
+"x",
+"{\"re\": {\"approx\": \"0.61709347778396655110602980518544420999271144500543\"}, \"im\": {\"approx\": \"0.90086495194890919551128750477898232261708209062559\"}}",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^4+x^3+x^2+x+1=0"
+],
+"domain": "complex",
+"places": 50
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"-1/4 + sqrt(5)/4 + i*sqrt(sqrt(5)/8 + 5/8)",
+[]
+]
+],
+[
+[
+"x",
+"-1/4 + sqrt(5)/4 - i*sqrt(sqrt(5)/8 + 5/8)",
+[]
+]
+],
+[
+[
+"x",
+"-sqrt(5)/4 - 1/4 + i*sqrt(5/8 - sqrt(5)/8)",
+[]
+]
+],
+[
+[
+"x",
+"-sqrt(5)/4 - 1/4 - i*sqrt(5/8 - sqrt(5)/8)",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^3-3*x+5=0"
+],
+"domain": "complex",
+"places": 50
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"-2.2790187861665935794914426057761899730617109267871",
+[]
+]
+],
+[
+[
+"x",
+"{\"re\": {\"approx\": \"1.1395093930832967897457213028880949865308554633935\"}, \"im\": {\"approx\": \"-0.94627954156009850457026723772900032780281959075158\"}}",
+[]
+]
+],
+[
+[
+"x",
+"{\"re\": {\"approx\": \"1.1395093930832967897457213028880949865308554633935\"}, \"im\": {\"approx\": \"0.94627954156009850457026723772900032780281959075158\"}}",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^6+x^3+1=0"
+],
+"domain": "complex",
+"places": 50
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"{\"re\": {\"approx\": \"-0.93969262078590838405410927732473146993620813426446\"}, \"im\": {\"approx\": \"-0.34202014332566873304409961468225958076308336751416\"}}",
+[]
+]
+],
+[
+[
+"x",
+"{\"re\": {\"approx\": \"-0.93969262078590838405410927732473146993620813426446\"}, \"im\": {\"approx\": \"0.34202014332566873304409961468225958076308336751416\"}}",
+[]
+]
+],
+[
+[
+"x",
+"{\"re\": {\"approx\": \"0.17364817766693034885171662676931479600037567718407\"}, \"im\": {\"approx\": \"-0.98480775301220805936674302458952301367064325171984\"}}",
+[]
+]
+],
+[
+[
+"x",
+"{\"re\": {\"approx\": \"0.17364817766693034885171662676931479600037567718407\"}, \"im\": {\"approx\": \"0.98480775301220805936674302458952301367064325171984\"}}",
+[]
+]
+],
+[
+[
+"x",
+"{\"re\": {\"approx\": \"0.7660444431189780352023926505554166739358324570804\"}, \"im\": {\"approx\": \"-0.64278760968653932632264340990726343290755988420568\"}}",
+[]
+]
+],
+[
+[
+"x",
+"{\"re\": {\"approx\": \"0.7660444431189780352023926505554166739358324570804\"}, \"im\": {\"approx\": \"0.64278760968653932632264340990726343290755988420568\"}}",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^2=i"
+],
+"domain": "complex",
+"places": 50
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"-sqrt(2)/2 - sqrt(2)*i/2",
+[]
+]
+],
+[
+[
+"x",
+"sqrt(2)/2 + sqrt(2)*i/2",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^8-2*x^5+3=0"
+],
+"domain": "complex",
+"places": 50
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"{\"re\": {\"approx\": \"-0.60907420580028581928723544361461688695240843015966\"}, \"im\": {\"approx\": \"-1.2151388303279075706503823623466413084647853787623\"}}",
+[]
+]
+],
+[
+[
+"x",
+"{\"re\": {\"approx\": \"-0.60907420580028581928723544361461688695240843015966\"}, \"im\": {\"approx\": \"1.2151388303279075706503823623466413084647853787623\"}}",
+[]
+]
+],
+[
+[
+"x",
+"{\"re\": {\"approx\": \"-0.91228301937470189020142994215929985825179241346395\"}, \"im\": {\"approx\": \"-0.52571280775168793989020054364840320317020784487334\"}}",
+[]
+]
+],
+[
+[
+"x",
+"{\"re\": {\"approx\": \"-0.91228301937470189020142994215929985825179241346395\"}, \"im\": {\"approx\": \"0.52571280775168793989020054364840320317020784487334\"}}",
+[]
+]
+],
+[
+[
+"x",
+"{\"re\": {\"approx\": \"0.34378404358004244821217609118407353456669452247385\"}, \"im\": {\"approx\": \"-0.94453271063398398820854562214817533850003540210788\"}}",
+[]
+]
+],
+[
+[
+"x",
+"{\"re\": {\"approx\": \"0.34378404358004244821217609118407353456669452247385\"}, \"im\": {\"approx\": \"0.94453271063398398820854562214817533850003540210788\"}}",
+[]
+]
+],
+[
+[
+"x",
+"{\"re\": {\"approx\": \"1.1775731815949452612764892945898432106375063211498\"}, \"im\": {\"approx\": \"-0.25103662597345871425224588776989945015076157636205\"}}",
+[]
+]
+],
+[
+[
+"x",
+"{\"re\": {\"approx\": \"1.1775731815949452612764892945898432106375063211498\"}, \"im\": {\"approx\": \"0.25103662597345871425224588776989945015076157636205\"}}",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^2+2*x+a=0"
+],
+"domain": "complex",
+"places": 50,
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"-sqrt(1 - a) - 1",
+[]
+]
+],
+[
+[
+"x",
+"sqrt(1 - a) - 1",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"exp(x)=-1"
+],
+"domain": "complex",
+"places": 50
+},
+"expect": {
+"kind": "family",
+"rows": [],
+"families": [
+"i*(2*pi*n + pi)"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sin(x)=2"
+],
+"domain": "complex",
+"places": 50
+},
+"expect": {
+"kind": "family",
+"rows": [],
+"families": [
+"2*pi*n + asin(2)",
+"2*pi*n + pi - asin(2)"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"cos(x)=3"
+],
+"domain": "complex",
+"places": 50
+},
+"expect": {
+"kind": "family",
+"rows": [],
+"families": [
+"2*pi*n + acos(3)",
+"2*pi*n - acos(3)"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"exp(x)=1"
+],
+"domain": "complex",
+"places": 50
+},
+"expect": {
+"kind": "family",
+"rows": [],
+"families": [
+"2*i*pi*n"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"ln(x)=i*pi"
+],
+"domain": "complex",
+"places": 50
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"-1",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sqrt(x)=-1"
+],
+"domain": "complex",
+"places": 50
+},
+"expect": {
+"kind": "none",
+"rows": []
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sqrt(x)=i"
+],
+"domain": "complex",
+"places": 50
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"-1",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^4-2*x^2+2=0"
+],
+"domain": "complex",
+"places": 50
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"-2^(1/4)*sqrt(sqrt(2)/4 + 1/2) + 2^(1/4)*i*sqrt(1/2 - sqrt(2)/4)",
+[]
+]
+],
+[
+[
+"x",
+"-2^(1/4)*sqrt(sqrt(2)/4 + 1/2) - 2^(1/4)*i*sqrt(1/2 - sqrt(2)/4)",
+[]
+]
+],
+[
+[
+"x",
+"2^(1/4)*sqrt(sqrt(2)/4 + 1/2) + 2^(1/4)*i*sqrt(1/2 - sqrt(2)/4)",
+[]
+]
+],
+[
+[
+"x",
+"2^(1/4)*sqrt(sqrt(2)/4 + 1/2) - 2^(1/4)*i*sqrt(1/2 - sqrt(2)/4)",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"(x^2+1)^2=0"
+],
+"domain": "complex",
+"places": 50
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"-i",
+[]
+]
+],
+[
+[
+"x",
+"i",
+[]
+]
+]
+]
+}
+},
+{
+"op": "simplify",
+"args": {
+"expression": "(x^2-4)/(x-2)"
+},
+"expect": {
+"expression": "x + 2"
+}
+},
+{
+"op": "simplify",
+"args": {
+"expression": "sin(x)^4-cos(x)^4"
+},
+"expect": {
+"expression": "-cos(2*x)"
+}
+},
+{
+"op": "simplify",
+"args": {
+"expression": "(x^3-1)/(x-1)"
+},
+"expect": {
+"expression": "x^2 + x + 1"
+}
+},
+{
+"op": "simplify",
+"args": {
+"expression": "sqrt(x^2)*sqrt(x^2)"
+},
+"expect": {
+"expression": "x^2"
+}
+},
+{
+"op": "simplify",
+"args": {
+"expression": "ln(exp(x))"
+},
+"expect": {
+"expression": "x"
+}
+},
+{
+"op": "simplify",
+"args": {
+"expression": "exp(ln(x))"
+},
+"expect": {
+"expression": "x"
+}
+},
+{
+"op": "simplify",
+"args": {
+"expression": "(-27)^(1/3)"
+},
+"expect": {
+"expression": "-3"
+}
+},
+{
+"op": "simplify",
+"args": {
+"expression": "(x^(1/3))^3"
+},
+"expect": {
+"expression": "x"
+}
+},
+{
+"op": "simplify",
+"args": {
+"expression": "(x^6)^(1/3)"
+},
+"expect": {
+"expression": "x^2"
+}
+},
+{
+"op": "simplify",
+"args": {
+"expression": "(x^3)^(1/3)"
+},
+"expect": {
+"expression": "(x^3)^(1/3)"
+}
+},
+{
+"op": "simplify",
+"args": {
+"expression": "1/(1/x)"
+},
+"expect": {
+"expression": "x"
+}
+},
+{
+"op": "simplify",
+"args": {
+"expression": "sqrt(8)"
+},
+"expect": {
+"expression": "2*sqrt(2)"
+}
+},
+{
+"op": "simplify",
+"args": {
+"expression": "ln(x^2)-2*ln(x)"
+},
+"expect": {
+"expression": "-2*ln(x) + ln(x^2)"
+}
+},
+{
+"op": "simplify",
+"args": {
+"expression": "sqrt(x)*sqrt(x)"
+},
+"expect": {
+"expression": "x"
+}
+},
+{
+"op": "simplify",
+"args": {
+"expression": "x^(1/3)*x^(2/3)"
+},
+"expect": {
+"expression": "x"
+}
+},
+{
+"op": "simplify",
+"args": {
+"expression": "tan(x)*cos(x)"
+},
+"expect": {
+"expression": "sin(x)"
+}
+},
+{
+"op": "expand",
+"args": {
+"expression": "(x+1)^3"
+},
+"expect": {
+"expression": "x^3 + 3*x^2 + 3*x + 1"
+}
+},
+{
+"op": "expand",
+"args": {
+"expression": "(a+b)*(a-b)"
+},
+"expect": {
+"expression": "a^2 - b^2"
+}
+},
+{
+"op": "expand",
+"args": {
+"expression": "(x+2)*(x-2)/(x-2)"
+},
+"expect": {
+"expression": "x + 2"
+}
+},
+{
+"op": "expand",
+"args": {
+"expression": "ln(x*y)"
+},
+"expect": {
+"expression": "ln(x*y)"
+}
+},
+{
+"op": "factor",
+"args": {
+"expression": "x^2-5*x+6"
+},
+"expect": {
+"expression": "(x - 3)*(x - 2)"
+}
+},
+{
+"op": "factor",
+"args": {
+"expression": "x^4+4"
+},
+"expect": {
+"expression": "(x^2 - 2*x + 2)*(x^2 + 2*x + 2)"
+}
+},
+{
+"op": "factor",
+"args": {
+"expression": "x^3+y^3"
+},
+"expect": {
+"expression": "(x + y)*(x^2 - x*y + y^2)"
+}
+},
+{
+"op": "factor",
+"args": {
+"expression": "2*x^2-8"
+},
+"expect": {
+"expression": "2*(x - 2)*(x + 2)"
+}
+},
+{
+"op": "factor",
+"args": {
+"expression": "1001"
+},
+"expect": {
+"expression": "7*11*13"
+}
+},
+{
+"op": "factor",
+"args": {
+"expression": "x^2-2"
+},
+"expect": {
+"expression": "x^2 - 2"
+}
+},
+{
+"op": "factor",
+"args": {
+"expression": "x^4-y^4"
+},
+"expect": {
+"expression": "(x - y)*(x + y)*(x^2 + y^2)"
+}
+},
+{
+"op": "factor",
+"args": {
+"expression": "-1"
+},
+"expect": {
+"expression": "-1"
+}
+},
+{
+"op": "factor",
+"args": {
+"expression": "0"
+},
+"expect": {
+"expression": "0"
+}
+},
+{
+"op": "differentiate",
+"args": {
+"expression": "sin(x)^2"
+},
+"expect": {
+"expression": "2*sin(x)*cos(x)"
+}
+},
+{
+"op": "differentiate",
+"args": {
+"expression": "abs(x)"
+},
+"expect": {
+"expression": "sign(x)"
+}
+},
+{
+"op": "differentiate",
+"args": {
+"expression": "x^(1/3)"
+},
+"expect": {
+"expression": "1/(3*x^(2/3))"
+}
+},
+{
+"op": "differentiate",
+"args": {
+"expression": "ln(x^2)"
+},
+"expect": {
+"expression": "2/x"
+}
+},
+{
+"op": "differentiate",
+"args": {
+"expression": "exp(a*x)",
+"by": "x",
+"order": 3
+},
+"expect": {
+"expression": "a^3*exp(a*x)"
+}
+},
+{
+"op": "differentiate",
+"args": {
+"expression": "atan(x)"
+},
+"expect": {
+"expression": "1/(x^2 + 1)"
+}
+},
+{
+"op": "differentiate",
+"args": {
+"expression": "x^2*y",
+"by": "y"
+},
+"expect": {
+"expression": "x^2"
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "1/x^2",
+"to": "1",
+"from": "-1"
+},
+"expect": {
+"error": "math_error"
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "1/(x-2)",
+"to": "3",
+"from": "0"
+},
+"expect": {
+"error": "math_error"
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "tan(x)",
+"to": "pi",
+"from": "0"
+},
+"expect": {
+"error": "math_error"
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "exp(-a*x)",
+"to": "inf",
+"from": "0"
+},
+"expect": {
+"error": "invalid_input"
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "1/(1+x^2)",
+"to": "inf",
+"from": "-inf"
+},
+"expect": {
+"expression": "pi"
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "exp(-x^2)",
+"to": "inf",
+"from": "-inf"
+},
+"expect": {
+"expression": "sqrt(pi)"
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "x^a",
+"to": "1",
+"from": "0"
+},
+"expect": {
+"error": "invalid_input"
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "sin(x)/x",
+"to": "inf",
+"from": "0"
+},
+"expect": {
+"expression": "pi/2"
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "1/sqrt(x)",
+"to": "4",
+"from": "0"
+},
+"expect": {
+"expression": "4"
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "ln(x)",
+"to": "1",
+"from": "0"
+},
+"expect": {
+"expression": "-1"
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "1/x",
+"to": "inf",
+"from": "1"
+},
+"expect": {
+"error": "math_error"
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "sin(x)",
+"to": "inf",
+"from": "0"
+},
+"expect": {
+"error": "math_error"
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "x*exp(x)"
+},
+"expect": {
+"expression": "(x - 1)*exp(x)"
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "1/(x^2+1)"
+},
+"expect": {
+"expression": "atan(x)"
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "sqrt(x)"
+},
+"expect": {
+"expression": "2*x^(3/2)/3"
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "1/(x*ln(x))"
+},
+"expect": {
+"expression": "ln(ln(x))"
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "x^(1/3)",
+"to": "8",
+"from": "-8"
+},
+"expect": {
+"expression": "0"
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "x^(-1/3)",
+"to": "1",
+"from": "-1"
+},
+"expect": {
+"expression": "0"
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "exp(x^2)"
+},
+"expect": {
+"expression": "sqrt(pi)*erfi(x)/2"
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "1/(x^2-1)",
+"to": "2",
+"from": "0"
+},
+"expect": {
+"error": "math_error"
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "a*x",
+"to": "b",
+"from": "0"
+},
+"expect": {
+"error": "invalid_input"
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "1/x",
+"to": "-1",
+"from": "-2"
+},
+"expect": {
+"expression": "-ln(2)"
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "abs(x)",
+"to": "2",
+"from": "-1"
+},
+"expect": {
+"expression": "5/2"
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "1/(x^2)",
+"to": "a",
+"from": "1"
+},
+"expect": {
+"expression": "1 - 1/a",
+"conditions": [
+"a > 0"
+]
+}
+},
+{
+"op": "substitute",
+"args": {
+"expression": "sqrt(x)+y",
+"values": {
+"x": "4",
+"y": "-2"
+}
+},
+"expect": {
+"expression": "0"
+}
+},
+{
+"op": "substitute",
+"args": {
+"expression": "x^(2/3)",
+"values": {
+"x": "-8"
+}
+},
+"expect": {
+"expression": "4"
+}
+},
+{
+"op": "substitute",
+"args": {
+"expression": "(x^2-1)/(x-1)",
+"values": {
+"x": "1"
+}
+},
+"expect": {
+"error": "math_error"
+}
+},
+{
+"op": "substitute",
+"args": {
+"expression": "ln(x)",
+"values": {
+"x": "-1"
+}
+},
+"expect": {
+"error": "math_error"
+}
+},
+{
+"op": "substitute",
+"args": {
+"expression": "x^y",
+"values": {
+"x": "-8",
+"y": "1/3"
+}
+},
+"expect": {
+"expression": "-2"
+}
+},
+{
+"op": "substitute",
+"args": {
+"expression": "1/(x-y)",
+"values": {
+"x": "y"
+}
+},
+"expect": {
+"error": "math_error"
+}
+},
+{
+"op": "substitute",
+"args": {
+"expression": "a*x+b",
+"values": {
+"x": "t+1"
+}
+},
+"expect": {
+"expression": "a*(t + 1) + b"
+}
+},
+{
+"op": "substitute",
+"args": {
+"expression": "sin(x)",
+"values": {
+"x": "pi/6"
+}
+},
+"expect": {
+"expression": "1/2"
+}
+},
+{
+"op": "substitute",
+"args": {
+"expression": "x^(1/3)",
+"values": {
+"x": "-a"
+}
+},
+"expect": {
+"expression": "(-a)^(1/3)"
+}
+},
+{
+"op": "substitute",
+"args": {
+"expression": "0^x",
+"values": {
+"x": "0"
+}
+},
+"expect": {
+"expression": "1"
+}
+},
+{
+"op": "substitute",
+"args": {
+"expression": "sqrt(x)^2",
+"values": {
+"x": "-4"
+}
+},
+"expect": {
+"error": "math_error"
+}
+},
+{
+"op": "substitute",
+"args": {
+"expression": "x/x",
+"values": {
+"x": "0"
+}
+},
+"expect": {
+"error": "math_error"
+}
+},
+{
+"op": "substitute",
+"args": {
+"expression": "tan(x)",
+"values": {
+"x": "pi/2"
+}
+},
+"expect": {
+"error": "math_error"
+}
+},
+{
+"op": "substitute",
+"args": {
+"expression": "asin(x)",
+"values": {
+"x": "2"
+}
+},
+"expect": {
+"error": "math_error"
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "exp(-a*x)",
+"by": "x",
+"to": "inf",
+"from": "0"
+},
+"expect": {
+"expression": "1/a",
+"conditions": [
+"a > 0"
+]
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "x^a",
+"by": "x",
+"to": "1",
+"from": "0"
+},
+"expect": {
+"expression": "1/(a + 1)",
+"conditions": [
+"a > -1"
+]
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "a*x",
+"by": "x",
+"to": "b",
+"from": "0"
+},
+"expect": {
+"expression": "a*b^2/2"
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "1/x^2",
+"to": "a",
+"from": "1"
+},
+"expect": {
+"expression": "1 - 1/a",
+"conditions": [
+"a > 0"
+]
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "1/x",
+"to": "a",
+"from": "1"
+},
+"expect": {
+"expression": "ln(a)",
+"conditions": [
+"a > 0"
+]
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "1/(x-a)",
+"by": "x",
+"to": "1",
+"from": "0"
+},
+"expect": {
+"expression": "-ln(abs(a)) + ln(abs(a - 1))",
+"conditions": [
+"a < 0 or a > 1"
+]
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "1/(x^2+a^2)",
+"by": "x",
+"to": "inf",
+"from": "0"
+},
+"expect": {
+"expression": "pi/(2*abs(a))",
+"conditions": [
+"a != 0"
+]
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "1/x^2",
+"to": "1",
+"from": "a"
+},
+"expect": {
+"expression": "-1 + 1/a",
+"conditions": [
+"a > 0"
+]
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "sqrt(x)",
+"to": "a",
+"from": "0"
+},
+"expect": {
+"expression": "2*a^(3/2)/3",
+"conditions": [
+"a >= 0"
+]
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "x^(1/3)",
+"to": "0",
+"from": "-8"
+},
+"expect": {
+"expression": "-12"
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "x^(1/3)"
+},
+"expect": {
+"expression": "3*x^(4/3)/4"
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "1/x",
+"to": "2",
+"from": "-1"
+},
+"expect": {
+"error": "math_error"
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "sqrt(x)",
+"to": "1",
+"from": "-1"
+},
+"expect": {
+"expression": "2/3 + 2*i/3"
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "ln(x)",
+"to": "1",
+"from": "-1"
+},
+"expect": {
+"expression": "-2 + i*pi"
+}
+},
+{
+"op": "simplify",
+"args": {
+"expression": "x/x"
+},
+"expect": {
+"expression": "1"
+}
+},
+{
+"op": "simplify",
+"args": {
+"expression": "sqrt(x)^2"
+},
+"expect": {
+"expression": "x"
+}
+},
+{
+"op": "substitute",
+"args": {
+"expression": "sqrt(x)*sqrt(x)",
+"values": {
+"x": "-4"
+}
+},
+"expect": {
+"error": "math_error"
+}
+},
+{
+"op": "substitute",
+"args": {
+"expression": "exp(ln(x))",
+"values": {
+"x": "-1"
+}
+},
+"expect": {
+"error": "math_error"
+}
+},
+{
+"op": "substitute",
+"args": {
+"expression": "x^2/x",
+"values": {
+"x": "0"
+}
+},
+"expect": {
+"error": "math_error"
+}
+},
+{
+"op": "substitute",
+"args": {
+"expression": "sqrt(x-1)^2+1",
+"values": {
+"x": "0"
+}
+},
+"expect": {
+"error": "math_error"
+}
+},
+{
+"op": "substitute",
+"args": {
+"expression": "(x-1)/(x-1)",
+"values": {
+"x": "1"
+}
+},
+"expect": {
+"error": "math_error"
+}
+},
+{
+"op": "substitute",
+"args": {
+"expression": "ln(x)-ln(x)",
+"values": {
+"x": "-2"
+}
+},
+"expect": {
+"error": "math_error"
+}
+},
+{
+"op": "substitute",
+"args": {
+"expression": "x/x+y",
+"values": {
+"x": "0",
+"y": "1"
+}
+},
+"expect": {
+"error": "math_error"
+}
+},
+{
+"op": "substitute",
+"args": {
+"expression": "0*ln(x)",
+"values": {
+"x": "-1"
+}
+},
+"expect": {
+"error": "math_error"
+}
+},
+{
+"op": "substitute",
+"args": {
+"expression": "sqrt(x)-sqrt(x)",
+"values": {
+"x": "-1"
+}
+},
+"expect": {
+"error": "math_error"
+}
+},
+{
+"op": "substitute",
+"args": {
+"expression": "acos(x)",
+"values": {
+"x": "3"
+}
+},
+"expect": {
+"error": "math_error"
+}
+},
+{
+"op": "substitute",
+"args": {
+"expression": "sqrt(x)",
+"values": {
+"x": "-2"
+}
+},
+"expect": {
+"error": "math_error"
+}
+},
+{
+"op": "substitute",
+"args": {
+"expression": "ln(x)",
+"values": {
+"x": "0"
+}
+},
+"expect": {
+"error": "math_error"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^2-5*x+6=0"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"2",
+[]
+]
+],
+[
+[
+"x",
+"3",
+[]
+]
+]
+]
+}
+},
+{
+"op": "simplify",
+"args": {
+"expression": "(x^2-1)/(x+1)"
+},
+"expect": {
+"expression": "x - 1"
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "x*sin(x)"
+},
+"expect": {
+"expression": "-x*cos(x) + sin(x)"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"cos(x)=x"
+]
+},
+"expect": {
+"kind": "numeric",
+"rows": [
+[
+[
+"x",
+"0.73908513321516064165531208767387340401341175890076",
+[]
+]
+]
+],
+"complete": false
+}
+},
+{
+"op": "factor",
+"args": {
+"expression": "x^6-1"
+},
+"expect": {
+"expression": "(x - 1)*(x + 1)*(x^2 - x + 1)*(x^2 + x + 1)"
+}
+},
+{
+"op": "differentiate",
+"args": {
+"expression": "x^x"
+},
+"expect": {
+"expression": "x^x*(ln(x) + 1)"
+}
+},
+{
+"op": "substitute",
+"args": {
+"expression": "x^2+1",
+"values": {
+"x": "3"
+}
+},
+"expect": {
+"expression": "10"
+}
+},
+{
+"op": "integrate",
+"args": {
+"expression": "exp(x^2)*sin(x^3)*ln(x)/(1+x^7)"
+},
+"expect": {
+"error": "limit_exceeded"
+},
+"slow": true
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^2=4"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"-2",
+[]
+]
+],
+[
+[
+"x",
+"2",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"a*sin(x)=a"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "family",
+"rows": [],
+"families": [
+"2*pi*n + pi/2"
+],
+"conditions": [
+"a != 0"
+],
+"special": [
+"a = 0"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"exp(a*x)=1"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"0",
+[
+"a != 0"
+]
+]
+]
+],
+"special": [
+"a = 0"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x^a=1"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"1",
+[
+"a != 0"
+]
+]
+]
+],
+"special": [
+"a = 0"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"x+y=2",
+"2*x+2*y=a"
+],
+"for": [
+"x",
+"y"
+]
+},
+"expect": {
+"kind": "none",
+"rows": [],
+"special": [
+"a = 4"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"a*x^2=a*x"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"0",
+[
+"a != 0"
+]
+]
+],
+[
+[
+"x",
+"1",
+[
+"a != 0"
+]
+]
+]
+],
+"special": [
+"a = 0"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"(a-1)*x^2+x=0"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"-1/(a - 1)",
+[
+"a != 1"
+]
+]
+],
+[
+[
+"x",
+"0",
+[]
+]
+]
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"a*(x^2-1)=0"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"-1",
+[
+"a != 0"
+]
+]
+],
+[
+[
+"x",
+"1",
+[
+"a != 0"
+]
+]
+]
+],
+"special": [
+"a = 0"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"abs(x-a)=abs(x+a)"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"0",
+[
+"a != 0"
+]
+]
+]
+],
+"special": [
+"a = 0"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"sqrt(x+a)=sqrt(x-a)"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"error": "math_error"
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"a*ln(x)=a"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "finite",
+"rows": [
+[
+[
+"x",
+"e",
+[
+"a != 0"
+]
+]
+]
+],
+"special": [
+"a = 0"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"(x-a)^2=(x-1)^2"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"a/2 + 1/2",
+[
+"a != 1"
+]
+]
+]
+],
+"special": [
+"a = 1"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"a*x+b=c"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "parametric",
+"rows": [
+[
+[
+"x",
+"(-b + c)/a",
+[
+"a != 0"
+]
+]
+]
+],
+"special": [
+"a = 0 and b = c"
+]
+}
+},
+{
+"op": "solve",
+"args": {
+"equations": [
+"a*x=b",
+"b*x=a"
+],
+"for": [
+"x"
+]
+},
+"expect": {
+"kind": "none",
+"rows": [],
+"special": [
+"a = -b",
+"a = b"
+]
+}
+}
+]

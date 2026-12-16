@@ -1,0 +1,16 @@
+version: 2
+updates:
+  # uv.lock: security and version updates for the locked environment
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+  # the actions pinned by SHA in .github/workflows
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]

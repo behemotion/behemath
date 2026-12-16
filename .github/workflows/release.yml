@@ -1,0 +1,95 @@
+name: release
+# A `v*` tag builds the sdist and the wheel, smoke-tests both installed outside a checkout and
+# attaches them to a GitHub Release. Dispatched by hand it is a dry run: the same gates, build and
+# smoke, no Release. behemath is installed by its consumers from the Release assets; it is not
+# published to PyPI (it depends on beheaxi by git tag, and PyPI rejects direct references) and
+# it is not deployed.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gates:
+    uses: ./.github/workflows/ci.yml
+  build:
+    needs: gates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - run: uv sync --locked
+      - name: No known vulnerabilities in the locked dependencies
+        # here, not in ci.yml, so a new advisory does not turn every push red; beheaxi is not on
+        # PyPI and has no advisories to look up
+        run: |
+          uv export --locked --extra mcp --no-hashes --no-emit-project --no-emit-package beheaxi \
+            --format requirements-txt -o "$RUNNER_TEMP/requirements.txt"
+          uvx pip-audit@2.10.1 --no-deps --disable-pip -r "$RUNNER_TEMP/requirements.txt"
+      - name: The tag names the package's version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          version=$(uv run --quiet python -c 'from importlib.metadata import version; print(version("behemath"))')
+          test "$GITHUB_REF_NAME" = "v$version"
+      - name: The changelog's first section is this version
+        run: |
+          version=$(uv run --quiet python -c 'from importlib.metadata import version; print(version("behemath"))')
+          python3 scripts/release_notes.py "$version" > /dev/null
+      - run: uv build --out-dir dist
+      - run: bash scripts/release_smoke.sh dist
+      - name: The SBOM and the checksums (after the smoke, which wants only the two artifacts)
+        run: |
+          version=$(uv run --quiet python -c 'from importlib.metadata import version; print(version("behemath"))')
+          # CycloneDX from the lock: what an install with the mcp extra resolves to, no dev tools
+          # (uv marks this export experimental; opted into by name)
+          uv export --locked --format cyclonedx1.5 --no-dev --extra mcp --preview-features sbom-export \
+            -o "dist/behemath-$version.cdx.json"
+          (cd dist && sha256sum behemath-* > SHA256SUMS && cat SHA256SUMS)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+  publish:
+    needs: build
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - name: Build provenance for the wheel and the sdist
+        # attestations need a public repository on GitHub's free plan
+        if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist/*.whl
+            dist/*.tar.gz
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          python3 scripts/release_notes.py "$version" > notes.md
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            # a re-run: the Release exists (an upload may have failed), so replace its assets
+            gh release upload "$GITHUB_REF_NAME" dist/*.whl dist/*.tar.gz dist/*.cdx.json dist/SHA256SUMS --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/*.whl dist/*.tar.gz dist/*.cdx.json dist/SHA256SUMS \
+              --verify-tag \
+              --title "behemath $version" --notes-file notes.md
+          fi

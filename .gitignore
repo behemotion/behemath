@@ -1,0 +1,36 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+dist/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Secrets: env files and local key/state files are never tracked
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite3
+*.key
+
+# beherouter smoke scratch (the script uses mktemp; this is for manual runs)
+.smoke/
+
+# Tooling
+.superpowers/
+.DS_Store
+
+# BEHEMOTION operator docs — local only, never committed (CONVENTIONS §11)
+/AGENTS.md
+/CLAUDE.md
+/CONNECTIONS.md
+/HANDOFF.md
+/HARNESS-DIVERGENCES.md
+/docs/handoffs/
+/docs/history/
+/.claude/
+/.opencode/

@@ -1,0 +1,39 @@
+# behemath behind beherouter: one registry entry, through beherouter's generic `mcp-stdio`
+# plugin (its docs/PLUGINS.md, "Generic plugins"). The gateway starts `behemath-mcp` as a
+# subprocess and speaks MCP to it over stdio, so there is no port, no token and no state; stdio
+# is not a network surface. Install behemath with the `mcp` extra where the gateway runs
+# (a release wheel with the `mcp` extra, see README "Install", or `uv sync` in a checkout) so `behemath-mcp` is on the
+# gateway's PATH, or give `cmd` an absolute path.
+#
+# Tool names pass through unchanged: every behemath tool already carries the `behemath_` prefix
+# (`behemath_calculate`, `behemath_percent_of`, `behemath_loan_schedule`, ...). The five pinned
+# tools are published to every agent; the other 29 are reached through the gateway's
+# `search_tools` and `run_tool`. A result arrives as `{"result": <the behemath document>}`; a
+# domain failure (`1 / 0`) is `{"result": {"ok": false, "error": {...}}}`, data, not a tool error.
+#
+# The probe is `behemath_health`: read-only, it runs one fixed self-test per area, so it fails
+# when the install is broken (a missing SymPy, a dead worker), which a bare attach would not.
+# It never queues behind computations: with every symbolic worker busy it answers from the
+# server's own state within a second.
+#
+# `scripts/beherouter_smoke.sh` mounts this entry as it stands against a released beherouter and
+# calls tools through the gateway.
+[behemath]
+plugin = "mcp-stdio"
+pinned = [
+  "behemath_calculate",
+  "behemath_check",
+  "behemath_aggregate",
+  "behemath_convert",
+  "behemath_health",
+]
+probe = "behemath_health"
+  [behemath.config]
+  cmd = "behemath-mcp"
+
+# Per-call limits are behemath's own (BEHEMATH_TIME_LIMIT_S and the other BEHEMATH_* variables,
+# README "Limits"); the gateway's BEHEROUTER_CALL_TIMEOUT_S, if set, must be longer than
+# BEHEMATH_TIME_LIMIT_S (default 10 s), or the gateway gives up before behemath reports
+# `limit_exceeded`. The time limit counts from when a call arrives, waiting for a worker
+# included, so it holds under overlapping calls; BEHEMATH_WORKERS (default 2, 1 to 8) sets how
+# many symbolic calls run at once.

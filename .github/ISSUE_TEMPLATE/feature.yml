@@ -1,0 +1,27 @@
+name: Feature request
+description: A new operation, option, unit or check.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        behemath follows a written design (docs/specs/2026-12-14-behemath-design.md):
+        new behaviour starts as a change there, so describe the need before the solution.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you are trying to compute or check, and what stops you today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you propose
+      description: The operation or option you have in mind, and how an agent or a person would call it (CLI and MCP).
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
