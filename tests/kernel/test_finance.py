@@ -17,6 +17,7 @@ from behemath.kernel.finance import (
 from behemath.kernel.limits import Limits
 from behemath.kernel.numbers import Num, round_places
 from behemath.kernel.trace import Trace
+from tests.timing import budget
 
 L = Limits()
 
@@ -66,7 +67,7 @@ def test_npv_limits_and_speed() -> None:
     flows = [n(-1_000_000)] + [n("12345.6")] * 10_000
     started = time.monotonic()
     value = npv(n(12), flows, L, None)
-    assert time.monotonic() - started < 2.0
+    assert time.monotonic() - started < budget(2.0)
     # the annuity formula agrees exactly: -1e6 + 12345.6 * (1 - 1.12^-10000) / 0.12
     assert value.value == -1_000_000 + F("12345.6") * (1 - F(100, 112) ** 10_000) / F("0.12")
     with pytest.raises(LimitExceeded, match="too many cash flows"):
@@ -128,7 +129,7 @@ def test_power_guards() -> None:
     started = time.monotonic()
     with pytest.raises(LimitExceeded):
         present_value(n(1), n("7.77777777777777777"), 10_000, n(1), L, None)
-    assert time.monotonic() - started < 0.5
+    assert time.monotonic() - started < budget(0.5)
 
 
 def test_cagr_exact_roots() -> None:

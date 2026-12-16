@@ -8,6 +8,7 @@ from behemath.kernel.finance import loan_schedule
 from behemath.kernel.limits import Limits
 from behemath.kernel.numbers import Num
 from behemath.kernel.trace import Trace
+from tests.timing import budget
 
 L = Limits()
 
@@ -126,7 +127,7 @@ def test_refusals() -> None:
 def test_largest_schedule_is_fast() -> None:
     started = time.monotonic()
     s = loan_schedule(n(1_000_000), n("0.5"), 10_000, 12, "annuity", 2, "half_up", L, None)
-    assert time.monotonic() - started < 2.0
+    assert time.monotonic() - started < budget(2.0)
     assert len(s.rows) == 10_000 and s.rows[-1].balance == 0
 
 

@@ -15,6 +15,7 @@ from behemath.kernel.units import (
     lookup,
     parse_unit,
 )
+from tests.timing import budget
 
 L = Limits()
 
@@ -269,7 +270,7 @@ def test_calculate_units_limits() -> None:
         cu("(1.5 m)^13")
     with pytest.raises(LimitExceeded, match="too long"):
         cu("1 m + " * 400 + "1 m")
-    assert time.monotonic() - started < 1.0
+    assert time.monotonic() - started < budget(1.0)
 
 
 def test_calculate_units_trace() -> None:

@@ -8,6 +8,7 @@ import pytest
 from behemath.kernel.errors import InvalidInput, LimitExceeded, MathError
 from behemath.kernel.limits import Limits
 from behemath.kernel.symbolic.ops import OPS, run
+from tests.timing import budget
 
 L = Limits()
 
@@ -521,7 +522,7 @@ def test_i9_high_degree_polynomials_are_fast() -> None:
     for equation, count in (("x^8 - x - 1 = 0", 8), ("x^7 - 7x + 3 = 0", 7)):
         start = time.perf_counter()
         out = solve(equation, domain="complex")
-        assert time.perf_counter() - start < 2 and len(out["solutions"]) == count
+        assert time.perf_counter() - start < budget(2) and len(out["solutions"]) == count
 
 
 def test_minor_fixes() -> None:
@@ -565,7 +566,7 @@ def test_denominators_cancelled_by_sympy_still_exclude_points() -> None:
 def test_numeric_search_keeps_the_roots_nearest_to_zero() -> None:
     start = time.perf_counter()
     out = solve("x * exp(x) = cos(x)")
-    assert time.perf_counter() - start < 2
+    assert time.perf_counter() - start < budget(2)
     values = [float(approx(s["x"])) for s in out["solutions"]]
     assert len(values) == 40 and values == sorted(values)
     # 0.51775736368245829832…; the float 0.5177573636824583 is that value rounded.
@@ -763,7 +764,9 @@ def test_i1_output_limit() -> None:
     start = time.perf_counter()
     with pytest.raises(LimitExceeded, match="too large") as caught:
         r("expand", expression="(1+x)^5000")
-    assert time.perf_counter() - start < 1 and "limit is 2000000" in (caught.value.hint or "")
+    assert time.perf_counter() - start < budget(1) and "limit is 2000000" in (
+        caught.value.hint or ""
+    )
     small = Limits(max_output_chars=100_000)
     with pytest.raises(LimitExceeded, match="too large"):
         run("expand", {"expression": "(x+y+z)^120"}, "en", small, False)
@@ -837,7 +840,7 @@ def test_round_3_probe_findings() -> None:
         start = time.perf_counter()
         with pytest.raises(MathError, match="general parameter values"):
             solve(equation, ["x"])
-        assert time.perf_counter() - start < 1
+        assert time.perf_counter() - start < budget(1)
     assert len(solve("x^3+a*x+b=0", ["x"], domain="complex")["solutions"]) == 3
     # Rows the same on both sides of a condition merge; `b^(p/q) >= 0` is `b >= 0`.
     out = solve("x^(1/3)=a", ["x"])
@@ -854,4 +857,6 @@ def test_round_3_probe_findings() -> None:
     start = time.perf_counter()
     with pytest.raises(MathError, match="cannot prove") as caught:
         solve("x^4+x^2*y^2+y^4-x*y=0", ["x", "y"])
-    assert time.perf_counter() - start < 1 and "not polynomial" not in str(caught.value.hint)
+    assert time.perf_counter() - start < budget(1) and "not polynomial" not in str(
+        caught.value.hint
+    )

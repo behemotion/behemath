@@ -13,6 +13,8 @@ from typing import Any
 from fastmcp import Client
 from fastmcp.client.transports import StdioTransport
 
+from tests.timing import budget
+
 LIMIT_S = 2.0
 MARGIN_S = 1.5
 HARD = {"equations": "x^500 + x^7 - 3 = 0"}
@@ -73,7 +75,7 @@ def test_overlapping_calls_keep_the_time_limit() -> None:
 
     solves, health, after, _ = asyncio.run(go())
     for elapsed, doc in solves:
-        assert elapsed <= LIMIT_S + MARGIN_S, (elapsed, doc)
+        assert elapsed <= LIMIT_S + budget(MARGIN_S), (elapsed, doc)
     for _, doc in solves[:5]:
         assert doc["ok"] is False and doc["error"]["code"] == "limit_exceeded"
     trivial = solves[5][1]
@@ -85,13 +87,13 @@ def test_overlapping_calls_keep_the_time_limit() -> None:
     busy = [doc for _, doc in solves if not doc["ok"] and "busy" in doc["error"]["message"]]
     assert busy and all("retry" in doc["error"]["hint"] for doc in busy)
     health_elapsed, health_doc = health
-    assert health_elapsed < 1.0, health_elapsed
+    assert health_elapsed < budget(1.0), health_elapsed
     assert health_doc["ok"] is True and health_doc["workers"]["count"] == 2
     assert health_doc["workers"]["busy"] >= 1
     elapsed, doc = after
     assert doc["ok"] is True and doc["count"] == 2
     assert len(seen_workers) == 2
-    deadline = time.monotonic() + 3.0
+    deadline = time.monotonic() + budget(3.0)
     while any(_alive(pid) for pid in seen_workers) and time.monotonic() < deadline:
         time.sleep(0.05)
     assert not any(_alive(pid) for pid in seen_workers)
@@ -122,7 +124,7 @@ def test_a_call_that_waits_out_its_time_is_refused_as_busy_unsent() -> None:
         started = time.monotonic()
         with pytest.raises(LimitExceeded, match="busy") as caught:
             sup.call("simplify", {"expression": "x + x"}, "en", False, deadline=started + 0.3)
-        assert time.monotonic() - started < 0.6
+        assert time.monotonic() - started < 0.3 + budget(0.3)
         assert "retry" in (caught.value.hint or "")
         assert sup._next_id == sent_before  # never sent
         hard.join()

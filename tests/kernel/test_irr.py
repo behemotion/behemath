@@ -9,6 +9,7 @@ from behemath.kernel.irr import irr, sign_changes
 from behemath.kernel.limits import Limits
 from behemath.kernel.numbers import Num
 from behemath.kernel.trace import Trace
+from tests.timing import budget
 
 L = Limits()
 
@@ -113,7 +114,7 @@ def test_worst_cases_are_fast() -> None:
     with pytest.raises(MathError):
         irr(poly_flows([F(1000 + k, 1000) for k in range(1, 61)]), L, None)  # 60 close roots
     irr([Num(F(-1))] + [Num(F(0))] * 9_999 + [Num(F(10) ** 2000)], L, None)
-    assert time.monotonic() - started < 5.0
+    assert time.monotonic() - started < budget(5.0)
 
 
 def test_trace_ends_with_the_rate() -> None:

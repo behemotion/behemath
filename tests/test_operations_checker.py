@@ -9,6 +9,7 @@ from behemath.catalogue import OPERATION
 from behemath.cli import app
 from behemath.config import Settings
 from behemath.run import SchemaError, execute
+from tests.timing import budget
 
 S = Settings()
 
@@ -512,7 +513,7 @@ def test_review_regression_volume_and_surfaces(capsys: pytest.CaptureFixture[str
 
     started = time.perf_counter()
     doc, code = run("check", text="2 + 2 = 4\n" * 4999, locale="ru")
-    assert code == 0 and doc["count"] == 4999 and time.perf_counter() - started < 2.0
+    assert code == 0 and doc["count"] == 4999 and time.perf_counter() - started < budget(2.0)
     assert fail("check", text="2 + 2 = 4\n" * 5001, locale="ru")["code"] == "limit_exceeded"
     error = fail("check", text="1" * 200_001, locale="ru")
     assert error["message"] == "the text is too long"
@@ -520,7 +521,7 @@ def test_review_regression_volume_and_surfaces(capsys: pytest.CaptureFixture[str
         started = time.perf_counter()
         doc, code = run("check", text=text, locale="ru")
         assert (code, doc["count"], doc["unchecked"]) == (0, 0, [])
-        assert time.perf_counter() - started < 2.0
+        assert time.perf_counter() - started < budget(2.0)
     doc, code = run("verify", expression="620 × 24 × 30", claimed=44640, locale="ru")
     assert (code, doc["right"], doc["correct"]) == (10, False, "446400")
     doc, code = run(

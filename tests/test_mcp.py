@@ -9,6 +9,7 @@ from fastmcp import Client
 from behemath.catalogue import OPERATIONS
 from behemath.config import Settings
 from behemath.mcp_surface import build_server
+from tests.timing import budget
 
 
 def call(name: str, arguments: dict[str, Any], settings: Settings | None = None) -> Any:
@@ -196,7 +197,7 @@ def test_calls_do_not_block_the_event_loop(monkeypatch: pytest.MonkeyPatch) -> N
             beat.cancel()
             return elapsed
 
-    assert asyncio.run(go()) < 0.5
+    assert asyncio.run(go()) < budget(0.5)
     assert len(ticks) >= 4
 
 
@@ -223,7 +224,7 @@ def test_stdio_server_keeps_one_warm_worker() -> None:
             return time.monotonic() - started, 20
 
     elapsed, calls = asyncio.run(go())
-    assert elapsed / calls < 0.1  # warm symbolic calls: well under the SymPy import cost
+    assert elapsed / calls < budget(0.1)  # warm symbolic calls: well under the SymPy import cost
 
 
 def test_checker_tools() -> None:

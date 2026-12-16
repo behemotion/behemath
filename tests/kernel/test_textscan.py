@@ -5,6 +5,7 @@ import pytest
 
 from behemath.kernel.claims import Written
 from behemath.kernel.textscan import Kind, TextToken, scan_text
+from tests.timing import budget
 
 
 def show(text: str, locale: str = "en") -> list[str]:
@@ -193,7 +194,7 @@ def test_linear_time_on_the_largest_text() -> None:
         assert len(text) <= 200_000
         started = time.perf_counter()
         scan_text(text, "ru")
-        assert time.perf_counter() - started < 1.0
+        assert time.perf_counter() - started < budget(1.0)
 
 
 def test_fix2_grouping_characters_and_ignorable_ones() -> None:

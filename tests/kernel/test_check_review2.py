@@ -10,6 +10,7 @@ import pytest
 
 from behemath.config import Settings
 from behemath.run import execute
+from tests.timing import budget
 
 S = Settings()
 
@@ -1162,7 +1163,7 @@ def test_hostile_texts_end_quickly_and_small(locale: str, text: str) -> None:
     doc, code = run("check", text=text, locale=locale, corrections=True)
     # The heaviest text costs about 1.6 s alone and more on a loaded machine; the bound
     # guards against a return of the 14-36 s blow-up, not against scheduler noise.
-    assert time.perf_counter() - started < 5.0
+    assert time.perf_counter() - started < budget(5.0)
     assert code in (0, 10, 13)
     assert doc["ok"] or doc["error"]["code"] == "limit_exceeded"
     assert len(json.dumps(doc).encode()) <= S.limits.max_output_chars

@@ -7,6 +7,7 @@ from behemath.kernel.errors import InvalidInput, LimitExceeded, MathError
 from behemath.kernel.limits import Limits
 from behemath.kernel.symbolic import printer
 from behemath.kernel.symbolic.translate import Symbols, equation, expression
+from tests.timing import budget
 
 L = Limits()
 
@@ -191,7 +192,7 @@ def test_non_integer_exponents_are_guarded_quickly(text: str) -> None:
     started = time.perf_counter()
     with pytest.raises(LimitExceeded):
         tr(text)
-    assert time.perf_counter() - started < 0.2
+    assert time.perf_counter() - started < budget(0.2)
 
 
 def test_fractional_powers_still_work() -> None:

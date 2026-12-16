@@ -10,6 +10,7 @@ from behemath.kernel.errors import LimitExceeded
 from behemath.kernel.limits import Limits
 from behemath.kernel.numbers import Num
 from behemath.kernel.trace import Trace
+from tests.timing import budget
 
 L = Limits()
 
@@ -175,7 +176,7 @@ def test_linear_time_on_the_largest_texts(text: str) -> None:
     started = time.perf_counter()
     with contextlib.suppress(LimitExceeded):
         check(text, "ru", Trace())
-    assert time.perf_counter() - started < 2.0
+    assert time.perf_counter() - started < budget(2.0)
 
 
 # --- the review's reproductions (review-report.md) -------------------------------------------
@@ -387,7 +388,7 @@ def test_work_and_output_are_bounded(text: str) -> None:
         assert exc.hint
     else:
         assert all(len(str(c.verdict.correct.value)) <= 1001 for c in report.checked)
-    assert time.perf_counter() - started < 2.0
+    assert time.perf_counter() - started < budget(2.0)
 
 
 def test_a_huge_value_is_not_shown() -> None:

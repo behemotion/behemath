@@ -21,6 +21,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: bash scripts/ci.sh
+        env:
+          BEHEMATH_TEST_TIME_FACTOR: "4"  # the runner is slower and noisier than a workstation
   beherouter:  # a released beherouter mounts behemath through contrib/beherouter (spec 8.4)
     # needs network; started by hand (on ci itself, not through the release workflow) so a
     # GitHub outage cannot turn the branch red

@@ -29,6 +29,7 @@ from behemath.kernel.errors import BehemathError
 from behemath.kernel.limits import Limits
 from behemath.kernel.symbolic.ops import run
 from behemath.run import execute
+from tests.timing import budget
 
 L = Limits()
 S = Settings()
@@ -759,7 +760,7 @@ def test_im6_nested_radical_is_fast() -> None:
     run("solve", {"equations": ["x^2=4"]}, "en", L, False)
     t = time.perf_counter()
     out = run("solve", {"equations": ["sqrt(1+sqrt(x))=x"]}, "en", L, False)["result"]
-    assert time.perf_counter() - t < 2
+    assert time.perf_counter() - t < budget(2)
     assert out["kind"] == "finite" and len(out["solutions"]) == 1
 
 
@@ -804,7 +805,7 @@ def test_minor9_expand_refuses_promptly() -> None:
         t = time.perf_counter()
         with pytest.raises(BehemathError):
             run("expand", {"expression": text}, "en", L, False)
-        assert time.perf_counter() - t < 1, text
+        assert time.perf_counter() - t < budget(1), text
 
 
 # --- self-check: 80 new problems, each verified independently --------------------------------

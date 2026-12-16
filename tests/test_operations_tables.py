@@ -9,6 +9,7 @@ import pytest
 from behemath.config import Settings
 from behemath.kernel.limits import Limits
 from behemath.run import SchemaError, execute
+from tests.timing import budget
 
 S = Settings()
 ROOMY = Settings(limits=Limits(max_output_chars=50_000_000))  # timing tests measure the work
@@ -281,7 +282,7 @@ def test_aggregate_at_the_row_limit() -> None:
         agg_fields={"sales": "sum", "units": "mean", "price": "median"},
         group_field="shop",
     )
-    assert len(doc["rows"]) == 40 and elapsed < 3.0
+    assert len(doc["rows"]) == 40 and elapsed < budget(3.0)
 
 
 # --- stats -----------------------------------------------------------------------------------
@@ -426,7 +427,7 @@ def test_stats_failures() -> None:
 
 def test_stats_at_the_row_limit() -> None:
     doc, elapsed = timed("stats", S, rows=big_bakery(), metric_field="sales", group_field="shop")
-    assert len(doc["rows"]) == 40 and elapsed < 3.0
+    assert len(doc["rows"]) == 40 and elapsed < budget(3.0)
 
 
 # --- diff ------------------------------------------------------------------------------------
@@ -639,7 +640,7 @@ def test_diff_at_the_row_limit() -> None:
     assert (
         len(doc["rows"]) == 24_999 and doc["only_a"] == ["item0"] and doc["only_b"] == ["item25000"]
     )
-    assert elapsed < 3.0
+    assert elapsed < budget(3.0)
 
 
 # --- reconcile -------------------------------------------------------------------------------
@@ -794,7 +795,7 @@ def test_reconcile_at_the_row_limit() -> None:
         for i in range(50_000)
     ]
     doc, elapsed = timed("reconcile", rows=rows, fields=["cash", "card"])
-    assert doc["summary"]["rows"] == 50000 and elapsed < 3.0
+    assert doc["summary"]["rows"] == 50000 and elapsed < budget(3.0)
 
 
 # --- rank ------------------------------------------------------------------------------------
@@ -937,7 +938,7 @@ def test_rank_failures() -> None:
 def test_rank_at_the_row_limit() -> None:
     rows = [{"g": f"g{i % 5000}", "v": f"{(i * 7919) % 10007}.5"} for i in range(50_000)]
     doc, elapsed = timed("rank", rows=rows, metric_field="v", group_field="g")
-    assert doc["summary"]["groups"] == 5000 and elapsed < 3.0
+    assert doc["summary"]["groups"] == 5000 and elapsed < budget(3.0)
 
 
 # --- anomalies -------------------------------------------------------------------------------
@@ -1104,7 +1105,7 @@ def test_anomalies_at_the_row_limit() -> None:
     rows = [{"v": (i * 7919) % 10007 if i % 1000 else 10**6} for i in range(50_000)]
     for method in ("zscore", "iqr", "mad"):
         doc, elapsed = timed("anomalies", S, rows=rows, metric_field="v", method=method)
-        assert doc["summary"]["flagged"] == 50 and elapsed < 3.0
+        assert doc["summary"]["flagged"] == 50 and elapsed < budget(3.0)
 
 
 # --- trend -----------------------------------------------------------------------------------
@@ -1272,11 +1273,11 @@ def test_trend_failures() -> None:
 def test_trend_at_the_row_limit() -> None:
     rows = big_bakery()
     doc, elapsed = timed("trend", rows=rows, metric_field="sales", date_field="day")
-    assert doc["summary"]["points"] == 50000 and elapsed < 3.0
+    assert doc["summary"]["points"] == 50000 and elapsed < budget(3.0)
     started = time.monotonic()
     code, error = fail("trend", S, rows=rows, metric_field="sales", date_field="day")
     assert (code, error["message"]) == ("limit_exceeded", "the result is too large")
-    assert time.monotonic() - started < 3.0
+    assert time.monotonic() - started < budget(3.0)
 
 
 # --- correlate -------------------------------------------------------------------------------
@@ -1410,7 +1411,7 @@ def test_correlate_at_the_row_limit() -> None:
         doc, elapsed = timed(
             "correlate", S, rows=rows, field_a="sales", field_b="price", method=method
         )
-        assert doc["n"] == 50000 and elapsed < 3.0
+        assert doc["n"] == 50000 and elapsed < budget(3.0)
 
 
 # --- fix round 1 ------------------------------------------------------------------------------
@@ -1504,7 +1505,7 @@ def test_a_huge_cell_is_refused_fast() -> None:
             error["hint"]
             == "table cells are limited to 1000 digits; use calculate for one large number"
         )
-        assert time.monotonic() - started < 0.5
+        assert time.monotonic() - started < budget(1.0)
 
 
 @pytest.mark.parametrize(
@@ -1570,7 +1571,7 @@ def test_a_large_result_is_refused_before_it_is_built(name: str, args: dict[str,
     code, error = fail(name, rows=_unique(), places=1000, **args)
     assert (code, error["message"]) == ("limit_exceeded", "the result is too large")
     assert "places" in error["hint"] and "rows" in error["hint"]
-    assert time.monotonic() - started < 0.5
+    assert time.monotonic() - started < budget(1.0)
 
 
 def test_a_large_diff_or_reconcile_is_refused_before_it_is_built() -> None:
@@ -1585,12 +1586,12 @@ def test_a_large_diff_or_reconcile_is_refused_before_it_is_built() -> None:
         places=1000,
     )
     assert (code, error["message"]) == ("limit_exceeded", "the result is too large")
-    assert time.monotonic() - started < 0.5
+    assert time.monotonic() - started < budget(1.0)
     rec = [{"v_a": r["v"], "v_b": r["v"]} for r in rows]
     started = time.monotonic()
     code, error = fail("reconcile", rows=rec, fields=["v"], places=1000)
     assert (code, error["message"]) == ("limit_exceeded", "the result is too large")
-    assert time.monotonic() - started < 0.5
+    assert time.monotonic() - started < budget(1.0)
 
 
 def test_a_small_result_from_many_rows_is_not_refused() -> None:

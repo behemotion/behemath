@@ -12,6 +12,7 @@ import pytest
 from behemath.kernel.errors import InvalidInput, LimitExceeded, MathError
 from behemath.kernel.limits import Limits
 from behemath.supervisor import Supervisor
+from tests.timing import budget
 
 
 def alive(pid: int) -> bool:
@@ -44,7 +45,7 @@ def test_the_worker_is_reused(sup: Supervisor) -> None:
     for _ in range(20):
         sup.call("simplify", {"expression": "x + x"}, "en", False)
     assert sup.pid == first
-    assert time.monotonic() - started < 2.0  # warm calls do not pay the SymPy import
+    assert time.monotonic() - started < budget(2.0)  # warm calls do not pay the SymPy import
 
 
 def test_domain_errors_cross_the_pipe(sup: Supervisor) -> None:
@@ -71,7 +72,7 @@ def test_time_limit_kills_and_the_next_call_works() -> None:
                 "en",
                 False,
             )
-        assert time.monotonic() - started < 3.0
+        assert time.monotonic() - started < budget(3.0)
         assert "0.3" in (caught.value.hint or "")
         assert not alive(doomed)
         assert (
@@ -138,7 +139,7 @@ def test_the_worker_exits_when_its_parent_goes_away() -> None:
     assert proc.stdout is not None and proc.stdin is not None
     assert b'"ready": true' in proc.stdout.readline()
     proc.stdin.close()
-    assert proc.wait(timeout=5) == 0
+    assert proc.wait(timeout=budget(5)) == 0
 
 
 def test_stray_output_does_not_corrupt_the_protocol() -> None:
@@ -163,7 +164,7 @@ def test_stray_output_does_not_corrupt_the_protocol() -> None:
     proc.stdin.flush()
     reply = proc.stdout.readline()
     proc.stdin.close()
-    proc.wait(timeout=5)
+    proc.wait(timeout=budget(5))
     assert reply.startswith('{"id": 1, "ok": true')
 
 
@@ -235,7 +236,7 @@ def test_a_stopped_worker_cannot_block_a_large_request() -> None:
             started = time.monotonic()
             with pytest.raises(LimitExceeded, match="did not finish in time"):
                 sup.call("simplify", {"expression": "x" * 300_000}, "en", False)
-            assert time.monotonic() - started < 2.0
+            assert time.monotonic() - started < budget(2.0)
         finally:
             with contextlib.suppress(ProcessLookupError):
                 os.kill(victim, signal.SIGKILL)
@@ -259,7 +260,7 @@ def test_memory_limit_stops_the_worker_and_the_next_call_works() -> None:
                 "en",
                 False,
             )
-        assert time.monotonic() - started < 15.0
+        assert time.monotonic() - started < budget(15.0)
         assert "memory" in (caught.value.hint or "") or "memory" in caught.value.message
         assert not alive(doomed)
         assert (
@@ -287,7 +288,7 @@ def test_the_worker_dies_with_its_parent_even_mid_call(tmp_path: Path) -> None:
         time.sleep(0.5)
         parent.kill()
         parent.wait()
-        deadline = time.monotonic() + 3.0
+        deadline = time.monotonic() + budget(3.0)
         while alive(child) and time.monotonic() < deadline:
             time.sleep(0.05)
         assert not alive(child)

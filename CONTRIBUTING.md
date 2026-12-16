@@ -32,7 +32,8 @@ bash scripts/ci.sh
 It runs, in order: `uv sync --locked`, `ruff format --check`, `ruff check`, `mypy` (strict, over
 `src/behemath`), `lint-imports` (the architecture contracts below), `pytest` and
 `beheaxi conformance behemath`. "CI passes" means it exits 0. Tests must not depend on
-wall-clock bounds or on your git identity.
+your git identity, and every wall-clock upper bound goes through `tests.timing.budget()`, which
+scales it by `BEHEMATH_TEST_TIME_FACTOR` (default 1; CI sets 4).
 
 `bash scripts/beherouter_smoke.sh` mounts `behemath-mcp` at a released beherouter. It needs
 network access and is started by hand in CI (`workflow_dispatch`), so you need not run it unless

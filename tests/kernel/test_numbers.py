@@ -15,6 +15,7 @@ from behemath.kernel.numbers import (
     scan_number,
     scan_suffix,
 )
+from tests.timing import budget
 
 
 @pytest.mark.parametrize(
@@ -283,4 +284,4 @@ def test_big_terminating_values_evaluate_and_render_fast(text: str) -> None:
     num = evaluate(parse_expression(text, "en", limits), text, {}, limits)
     rendered = render(num, "en", None, "half_up")
     assert rendered.exact and rendered.formatted
-    assert time.monotonic() - started < 0.5
+    assert time.monotonic() - started < budget(0.5)

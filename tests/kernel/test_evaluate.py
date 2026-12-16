@@ -11,6 +11,7 @@ from behemath.kernel.expr.parser import parse_expression
 from behemath.kernel.limits import Limits
 from behemath.kernel.numbers import Num, round_places
 from behemath.kernel.trace import Trace
+from tests.timing import budget
 
 L = Limits()
 
@@ -142,7 +143,7 @@ def test_huge_powers_are_refused_fast(text: str) -> None:
     started = time.monotonic()
     with pytest.raises(LimitExceeded):
         run(text)
-    assert time.monotonic() - started < 1.0
+    assert time.monotonic() - started < budget(1.0)
 
 
 def test_digit_limit_on_ordinary_operations() -> None:
@@ -265,7 +266,7 @@ BIG = "(10 ^ 9999) ^ 10"
 def test_exact_root_shortcut_is_fast(text: str) -> None:
     started = time.monotonic()
     run(text)
-    assert time.monotonic() - started < 0.5
+    assert time.monotonic() - started < budget(0.5)
 
 
 @pytest.mark.parametrize(
