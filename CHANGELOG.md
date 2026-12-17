@@ -36,7 +36,8 @@ Python 3.12 or newer. Verify a download with `sha256sum -c SHA256SUMS`.
 - **Symbolic (7):** `solve`, `simplify`, `expand`, `factor`, `differentiate`, `integrate`,
   `substitute`, computed exactly with SymPy in a worker process.
 - **Finance (7):** `npv`, `irr`, `loan-schedule`, `future-value`, `present-value`, `cagr`,
-  `simple-interest`.
+  `simple-interest`. `future-value` and `present-value` take `convention` (`plain`, the default,
+  or `cashflow`, a spreadsheet's FV/PV signs) and `payment_at` (`end`, the default, or `begin`).
 - **Units (2):** `convert` and `calculate-units`, exact; any other three-letter capital code is
   a currency whose rate you supply.
 - **Health (1):** `health`, the version, library versions and a self-test.

@@ -194,3 +194,13 @@ def test_simple_interest() -> None:
     trace = Trace()
     simple_interest(n(1000), n(12), n("1.5"), trace)
     assert [s.op for s in trace.steps] == ["divide", "multiply", "multiply", "add"]
+
+
+def test_cashflow_and_begin_kernel() -> None:
+    # rate 100 %: growth 4, annuity factor 3
+    assert future_value(n(-10), n(100), 2, n(-5), L, None, "cashflow") == n(55)
+    assert future_value(n(-10), n(100), 2, n(-5), L, None, "cashflow", "begin") == n(70)
+    assert future_value(n(10), n(100), 2, n(5), L, None, "plain", "begin") == n(70)
+    assert present_value(n(0), n(100), 2, n(5), L, None, "cashflow") == Num(F(-15, 4))
+    assert present_value(n(0), n(100), 2, n(5), L, None, "plain", "begin") == Num(F(15, 2))
+    assert future_value(n(-1000), n(0), 10, n(-100), L, None, "cashflow") == n(2000)

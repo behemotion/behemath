@@ -275,8 +275,8 @@ Rates are percentages per period (`rate: 12` is 12%). Cash flows are a list, per
 | `npv` | `rate`, `cashflows`, `first_period` (0 default, or 1) | net present value. With 0 (the financial definition) the first flow is at period 0 and not discounted; with 1 every flow is discounted from period 1, which is what a spreadsheet's NPV(rate; flows) computes **(owner decision, 2026-12-16)**. `irr` is the same under both |
 | `irr` | `cashflows` | internal rate of return in %; no sign change in the flows is a math error |
 | `loan-schedule` | `principal`, `rate` (annual %), `periods`, `per_year` (12), `kind` (`annuity`/`differentiated`) | payment per period, a row per period (payment, interest, principal, balance), totals; the last payment absorbs rounding so the balance ends at exactly 0 |
-| `future-value` | `present`, `rate`, `periods`, optional `payment` | future value |
-| `present-value` | `future`, `rate`, `periods`, optional `payment` | present value |
+| `future-value` | `present`, `rate`, `periods`, optional `payment`, `convention` (`plain` default, or `cashflow`), `payment_at` (`end` default, or `begin`) | future value. `cashflow` is the spreadsheet FV(rate, nper, pmt, pv, type): paid out negative, the result balances the flows **(owner decision, 2026-12-17)** |
+| `present-value` | `future`, `rate`, `periods`, optional `payment`, `convention`, `payment_at` | present value; `cashflow` is the spreadsheet PV(rate, nper, pmt, fv, type) |
 | `cagr` | `start`, `end`, `periods` | compound annual growth rate in % |
 | `simple-interest` | `principal`, `rate`, `periods` | interest and total |
 

@@ -3,7 +3,7 @@
 Rates arrive in percent per period. Every result here is an exact rational except the compound
 growth rate of `cagr` when the root is irrational; that one is computed in `decimal` with enough
 working digits for 50 right ones and flagged inexact. Payments fall at the END of each period
-(an ordinary annuity). No float is used.
+(an ordinary annuity) unless `payment_at` says "begin" (an annuity due). No float is used.
 """
 
 from __future__ import annotations
@@ -28,6 +28,8 @@ _EXP_RATIO = 231  # largest |exp| argument per 100 digits of the digit limit (ln
 _WORK_DIGITS = 80  # working digits of the inexact growth rate; 50 are shown
 
 LoanKind = Literal["annuity", "differentiated"]
+Convention = Literal["plain", "cashflow"]
+PaymentAt = Literal["end", "begin"]
 
 
 def _step(
@@ -144,6 +146,34 @@ def _annuity_count(payment: Num, n: int, trace: Trace | None) -> Num:
     return result
 
 
+def _negate(num: Num, trace: Trace | None) -> Num:
+    result = Num(-num.value, num.exact)
+    _step(trace, "negate", [num], result, note="cashflow convention: the result balances the flows")
+    return result
+
+
+def _due(paid: Num, g: Num, begin: bool, trace: Trace | None) -> Num:
+    """The payment term times (1 + r) when payments fall at the beginning of the period."""
+    if not begin:
+        return paid
+    result = Num(paid.value * g.value, paid.exact and g.exact)
+    _step(trace, "multiply", [paid, g], result, note="payments at the beginning of the period")
+    return result
+
+
+def _accumulated(payment: Num, r: Num, big_g: Num, periods: int, trace: Trace | None) -> Num:
+    """PMT ((1 + r)^n - 1) / r at the end of the last period; with r = 0: PMT n."""
+    if r.value == 0:
+        return _annuity_count(payment, periods, trace)
+    less = Num(big_g.value - 1, big_g.exact)
+    _step(trace, "subtract", [big_g, _ONE], less)
+    factor = Num(less.value / r.value, less.exact and r.exact)
+    _step(trace, "divide", [less, r], factor)
+    paid = Num(payment.value * factor.value, payment.exact and factor.exact)
+    _step(trace, "multiply", [payment, factor], paid)
+    return paid
+
+
 def future_value(
     present: Num,
     rate: Num,
@@ -151,26 +181,23 @@ def future_value(
     payment: Num | None,
     limits: Limits,
     trace: Trace | None,
+    convention: Convention = "plain",
+    payment_at: PaymentAt = "end",
 ) -> Num:
-    """PV (1 + r)^n + PMT ((1 + r)^n - 1) / r; with r = 0: PV + PMT n."""
+    """PV (1 + r)^n + PMT t' ((1 + r)^n - 1) / r with t' = 1 + r at the beginning, else 1; with
+    r = 0: PV + PMT n. Under "cashflow" the whole is negated (a spreadsheet's FV)."""
     r, g = growth_factor(rate, trace)
     big_g = _power(g, periods, limits, trace)
     grown = Num(present.value * big_g.value, present.exact and big_g.exact)
     _step(trace, "multiply", [present, big_g], grown)
-    if payment is None:
-        return grown
-    if r.value == 0:
-        paid = _annuity_count(payment, periods, trace)
-    else:
-        less = Num(big_g.value - 1, big_g.exact)
-        _step(trace, "subtract", [big_g, _ONE], less)
-        factor = Num(less.value / r.value, less.exact and r.exact)
-        _step(trace, "divide", [less, r], factor)
-        paid = Num(payment.value * factor.value, payment.exact and factor.exact)
-        _step(trace, "multiply", [payment, factor], paid)
-    total = Num(grown.value + paid.value, grown.exact and paid.exact)
-    _step(trace, "add", [grown, paid], total)
-    return total
+    total = grown
+    if payment is not None:
+        paid = _due(
+            _accumulated(payment, r, big_g, periods, trace), g, payment_at == "begin", trace
+        )
+        total = Num(grown.value + paid.value, grown.exact and paid.exact)
+        _step(trace, "add", [grown, paid], total)
+    return _negate(total, trace) if convention == "cashflow" else total
 
 
 def present_value(
@@ -180,10 +207,24 @@ def present_value(
     payment: Num | None,
     limits: Limits,
     trace: Trace | None,
+    convention: Convention = "plain",
+    payment_at: PaymentAt = "end",
 ) -> Num:
-    """FV / (1 + r)^n + PMT (1 - (1 + r)^-n) / r; with r = 0: FV + PMT n."""
+    """FV / (1 + r)^n + PMT t' (1 - (1 + r)^-n) / r with t' = 1 + r at the beginning, else 1;
+    with r = 0: FV + PMT n. Under "cashflow" it is -(FV + PMT t' ((1 + r)^n - 1) / r) / (1 + r)^n
+    (a spreadsheet's PV)."""
     r, g = growth_factor(rate, trace)
     big_g = _power(g, periods, limits, trace)
+    begin = payment_at == "begin"
+    if convention == "cashflow":
+        total = future
+        if payment is not None:
+            paid = _due(_accumulated(payment, r, big_g, periods, trace), g, begin, trace)
+            total = Num(future.value + paid.value, future.exact and paid.exact)
+            _step(trace, "add", [future, paid], total)
+        discounted = Num(total.value / big_g.value, total.exact and big_g.exact)
+        _step(trace, "divide", [total, big_g], discounted)
+        return _negate(discounted, trace)
     discounted = Num(future.value / big_g.value, future.exact and big_g.exact)
     _step(trace, "divide", [future, big_g], discounted)
     if payment is None:
@@ -199,6 +240,7 @@ def present_value(
         _step(trace, "divide", [less, r], factor)
         paid = Num(payment.value * factor.value, payment.exact and factor.exact)
         _step(trace, "multiply", [payment, factor], paid)
+    paid = _due(paid, g, begin, trace)
     total = Num(discounted.value + paid.value, discounted.exact and paid.exact)
     _step(trace, "add", [discounted, paid], total)
     return total

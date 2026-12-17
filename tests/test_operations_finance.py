@@ -254,9 +254,9 @@ def test_descriptions_state_the_conventions() -> None:
     from behemath.catalogue import OPERATION
 
     assert "not discounted" in OPERATION["npv"].summary
-    assert "end of each period" in OPERATION["future-value"].summary
-    assert "end of each period" in OPERATION["present-value"].summary
-    assert "sign convention" in OPERATION["future-value"].summary
+    assert "payment_at" in OPERATION["future-value"].summary
+    assert "payment_at" in OPERATION["present-value"].summary
+    assert "cashflow" in OPERATION["future-value"].summary
     assert "not annualised" in OPERATION["irr"].summary
     assert "spreadsheet" in OPERATION["npv"].summary
 
@@ -327,3 +327,196 @@ def test_npv_description_names_both_conventions() -> None:
     from behemath.catalogue import OPERATION
 
     assert "for a spreadsheet's NPV(rate; flows) pass first_period 1" in OPERATION["npv"].summary
+
+
+# --- future-value / present-value: `convention` and `payment_at` --------------------------------
+
+
+def _value(name: str, **args: Any) -> Fraction:
+    doc = ok(name, places=60, **args)
+    return Fraction(doc["value"])
+
+
+def test_fv_pv_defaults_are_the_plain_end_of_period_ones() -> None:
+    fv = {"present": 1000, "rate": 5, "periods": 3, "payment": 100}
+    pv = {"future": 1000, "rate": 10, "periods": 2, "payment": 50}
+    assert ok("future-value", **fv) == ok(
+        "future-value", **fv, convention="plain", payment_at="end"
+    )
+    assert ok("present-value", **pv) == ok(
+        "present-value", **pv, convention="plain", payment_at="end"
+    )
+    assert ok("future-value", **fv)["value"] == "1472.875"
+
+
+def test_cashflow_fv_matches_the_spreadsheet() -> None:
+    # FV(5%, 10, -100, -1000) = 2886.68388033...
+    args = {"present": -1000, "rate": 5, "periods": 10, "payment": -100, "convention": "cashflow"}
+    doc = ok("future-value", places=10, **args)
+    assert doc["value"] == "2886.6838803323"
+    assert _value("future-value", **args) == Fraction(29559642934603, 10240000000)
+    begin = _value("future-value", **args, payment_at="begin")
+    assert begin == Fraction(302036310324231, 102400000000)  # 2949.573343...
+    assert ok("future-value", places=4, **args, payment_at="begin")["value"] == "2949.5733"
+
+
+def test_cashflow_zero_rate() -> None:
+    assert (
+        ok("future-value", present=-1000, rate=0, periods=10, payment=-100, convention="cashflow")[
+            "value"
+        ]
+        == "2000"
+    )
+    assert (
+        ok("present-value", future=2000, rate=0, periods=10, payment=-100, convention="cashflow")[
+            "value"
+        ]
+        == "-1000"
+    )
+    # at a zero rate the timing makes no difference
+    assert (
+        ok(
+            "future-value",
+            present=-1000,
+            rate=0,
+            periods=10,
+            payment=-100,
+            convention="cashflow",
+            payment_at="begin",
+        )["value"]
+        == "2000"
+    )
+
+
+@pytest.mark.parametrize(
+    ("name", "args", "expected"),
+    [
+        # rate 100 %: (1 + r)^2 = 4, ((1 + r)^2 - 1) / r = 3
+        ("future-value", {"present": -10, "payment": -5}, "55"),
+        ("future-value", {"present": -10, "payment": -5, "payment_at": "begin"}, "70"),
+        ("future-value", {"present": 10, "payment": 5, "convention": "plain"}, "55"),
+        ("future-value", {"present": 10, "payment": 5, "payment_at": "begin"}, "70"),
+        ("present-value", {"future": 0, "payment": 5}, "-3.75"),
+        ("present-value", {"future": 0, "payment": 5, "payment_at": "begin"}, "-7.5"),
+        ("present-value", {"future": 0, "payment": 5, "convention": "plain"}, "3.75"),
+        (
+            "present-value",
+            {"future": 0, "payment": 5, "convention": "plain", "payment_at": "begin"},
+            "7.5",
+        ),
+    ],
+)
+def test_begin_and_end_by_hand(name: str, args: dict[str, Any], expected: str) -> None:
+    if name == "future-value" and "convention" not in args and args["present"] < 0:
+        args = {**args, "convention": "cashflow"}
+    if name == "present-value" and "convention" not in args:
+        args = {**args, "convention": "cashflow"}
+    doc = ok(name, rate=100, periods=2, **args)
+    assert doc["value"] == expected and doc["exact"] is True
+
+
+def test_cashflow_round_trip() -> None:
+    for at in ("end", "begin"):
+        args = {"rate": "7.5", "periods": 12, "payment": "-35", "convention": "cashflow"}
+        fv = ok("future-value", present="-400", payment_at=at, **args)
+        assert fv["exact"] is True
+        back = ok("present-value", future=fv["value"], payment_at=at, places=40, **args)
+        assert Fraction(back["value"]) == -400
+    # and the other way round
+    pv = ok(
+        "present-value",
+        future="900",
+        rate=4,
+        periods=6,
+        payment="-20",
+        convention="cashflow",
+        payment_at="begin",
+        places=60,
+    )
+    fv = ok(
+        "future-value",
+        present=pv["value"],
+        rate=4,
+        periods=6,
+        payment="-20",
+        convention="cashflow",
+        payment_at="begin",
+        places=60,
+    )
+    assert abs(Fraction(fv["value"]) - 900) < Fraction(1, 10**50)
+
+
+@pytest.mark.parametrize("name", ["future-value", "present-value"])
+@pytest.mark.parametrize(
+    ("field", "bad"),
+    [
+        ("convention", "spreadsheet"),
+        ("convention", "CASHFLOW"),
+        ("payment_at", "middle"),
+        ("payment_at", 1),
+        ("convention", None),
+    ],
+)
+def test_bad_convention_or_timing_is_invalid_input(name: str, field: str, bad: Any) -> None:
+    amount = "present" if name == "future-value" else "future"
+    with pytest.raises(SchemaError) as caught:
+        execute(name, {amount: 1, "rate": 1, "periods": 1, field: bad}, S)
+    assert field in caught.value.detail
+    allowed = ("plain", "cashflow") if field == "convention" else ("end", "begin")
+    assert all(word in caught.value.detail for word in allowed)
+
+
+def test_bad_value_is_a_usage_error_naming_the_values(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Like npv's first_period, a schema problem is the CLI's usage error (exit 2), the same
+    path as loan-schedule's `kind`."""
+    from behemath.cli import app
+
+    code = app.main(
+        [
+            "future-value",
+            "--present",
+            "1",
+            "--rate",
+            "1",
+            "--periods",
+            "1",
+            "--convention",
+            "nope",
+            "--json",
+        ]
+    )
+    assert code == 2
+    assert "'plain' or 'cashflow'" in capsys.readouterr().err
+
+
+def test_steps_show_the_sign_and_the_due_factor() -> None:
+    doc = ok(
+        "future-value",
+        present=-10,
+        rate=100,
+        periods=2,
+        payment=-5,
+        convention="cashflow",
+        payment_at="begin",
+        steps=True,
+    )
+    ops = [s["op"] for s in doc["steps"]]
+    assert "negate" in ops and doc["steps"][-1]["op"] == "negate"
+    assert doc["steps"][-1]["result"] == "55" or doc["steps"][-1]["result"] == "70"
+    assert any("beginning" in (s.get("note") or "") for s in doc["steps"])
+    assert doc["steps"][-1]["result"] == doc["value"]
+    plain = ok("future-value", present=10, rate=100, periods=2, payment=5, steps=True)
+    assert "negate" not in [s["op"] for s in plain["steps"]]
+    assert not any("beginning" in (s.get("note") or "") for s in plain["steps"])
+
+
+def test_descriptions_name_the_arguments_and_drop_the_old_limit() -> None:
+    from behemath.catalogue import OPERATION
+
+    for name in ("future-value", "present-value"):
+        text = OPERATION[name].summary
+        assert "no sign convention" not in text
+        assert "convention" in text and "payment_at" in text
+        assert "plain" in text and "cashflow" in text and "end" in text and "begin" in text

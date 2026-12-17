@@ -11,6 +11,8 @@ from pydantic import BaseModel, Field
 
 from behemath.kernel.expr.evaluate import shown
 from behemath.kernel.finance import (
+    Convention,
+    PaymentAt,
     cagr,
     future_value,
     loan_schedule,
@@ -90,7 +92,18 @@ class FutureValueArgs(CommonArgs):
     present: Number
     rate: Number = Field(description=_RATE)
     periods: Int = Field(ge=0)
-    payment: Number | None = Field(None, description="paid at the end of each period")
+    payment: Number | None = Field(None, description="paid each period (see payment_at)")
+    convention: Convention = Field(
+        "plain",
+        description='"plain" (default): amounts keep their sign; "cashflow": a spreadsheet\'s '
+        "sign convention: money paid out negative, received positive, the result balances the "
+        "flows",
+    )
+    payment_at: PaymentAt = Field(
+        "end",
+        description='when each payment falls: "end" of the period (default) or "begin" '
+        "(annuity due)",
+    )
 
 
 def future_value_op(args: FutureValueArgs, call: Call) -> dict[str, Any]:
@@ -98,14 +111,37 @@ def future_value_op(args: FutureValueArgs, call: Call) -> dict[str, Any]:
     rate = call.number(args.rate, "rate")
     payment = None if args.payment is None else call.number(args.payment, "payment")
     limits = call.settings.limits
-    return _head(call, future_value(present, rate, args.periods, payment, limits, call.trace))
+    return _head(
+        call,
+        future_value(
+            present,
+            rate,
+            args.periods,
+            payment,
+            limits,
+            call.trace,
+            args.convention,
+            args.payment_at,
+        ),
+    )
 
 
 class PresentValueArgs(CommonArgs):
     future: Number
     rate: Number = Field(description=_RATE)
     periods: Int = Field(ge=0)
-    payment: Number | None = Field(None, description="paid at the end of each period")
+    payment: Number | None = Field(None, description="paid each period (see payment_at)")
+    convention: Convention = Field(
+        "plain",
+        description='"plain" (default): amounts keep their sign; "cashflow": a spreadsheet\'s '
+        "sign convention: money paid out negative, received positive, the result balances the "
+        "flows",
+    )
+    payment_at: PaymentAt = Field(
+        "end",
+        description='when each payment falls: "end" of the period (default) or "begin" '
+        "(annuity due)",
+    )
 
 
 def present_value_op(args: PresentValueArgs, call: Call) -> dict[str, Any]:
@@ -113,7 +149,19 @@ def present_value_op(args: PresentValueArgs, call: Call) -> dict[str, Any]:
     rate = call.number(args.rate, "rate")
     payment = None if args.payment is None else call.number(args.payment, "payment")
     limits = call.settings.limits
-    return _head(call, present_value(future, rate, args.periods, payment, limits, call.trace))
+    return _head(
+        call,
+        present_value(
+            future,
+            rate,
+            args.periods,
+            payment,
+            limits,
+            call.trace,
+            args.convention,
+            args.payment_at,
+        ),
+    )
 
 
 # --- cagr, simple interest ---------------------------------------------------------------------

@@ -365,8 +365,8 @@ OPERATIONS: tuple[Operation, ...] = (
     Operation(
         "future-value",
         "D2",
-        "Future value of an amount plus optional payments at the end of each period; no sign "
-        "convention, amounts keep their sign.",
+        "Future value of an amount plus optional payments; convention is plain (default) or "
+        "cashflow (spreadsheet signs), payment_at is end (default) or begin of the period.",
         finance.FutureValueArgs,
         ValueResult,
         finance.future_value_op,
@@ -375,8 +375,8 @@ OPERATIONS: tuple[Operation, ...] = (
     Operation(
         "present-value",
         "D2",
-        "Present value of an amount plus optional payments at the end of each period; no sign "
-        "convention, amounts keep their sign.",
+        "Present value of an amount plus optional payments; convention is plain (default) or "
+        "cashflow (spreadsheet signs), payment_at is end (default) or begin of the period.",
         finance.PresentValueArgs,
         ValueResult,
         finance.present_value_op,

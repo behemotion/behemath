@@ -94,3 +94,40 @@ def test_same_wrong_result_on_both_surfaces(
     op = next(o for o in OPERATIONS if o.name == name)
     cli = via_cli(op, WRONG[name], tmp_path, capsys)
     assert cli == via_mcp(op, WRONG[name]) and cli["ok"] is True
+
+
+@pytest.mark.parametrize(
+    ("name", "arguments"),
+    [
+        (
+            "future-value",
+            {
+                "present": -1000,
+                "rate": 5,
+                "periods": 10,
+                "payment": -100,
+                "convention": "cashflow",
+                "payment_at": "begin",
+                "steps": True,
+            },
+        ),
+        (
+            "present-value",
+            {
+                "future": 2000,
+                "rate": 5,
+                "periods": 10,
+                "payment": -100,
+                "convention": "cashflow",
+                "payment_at": "begin",
+            },
+        ),
+    ],
+)
+def test_fv_pv_new_arguments_on_both_surfaces(
+    name: str, arguments: dict[str, Any], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    op = next(o for o in OPERATIONS if o.name == name)
+    cli = via_cli(op, arguments, tmp_path, capsys)
+    assert cli == via_mcp(op, arguments)
+    assert cli["ok"] is (arguments.get("convention") != "bogus")

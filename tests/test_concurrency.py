@@ -22,7 +22,11 @@ HARD = {"equations": "x^500 + x^7 - 3 = 0"}
 
 def _processes() -> list[tuple[int, int, str]]:
     out = subprocess.run(
-        ["ps", "-axo", "pid=,ppid=,command="], capture_output=True, text=True, check=True
+        ["ps", "-axo", "pid=,ppid=,command="],
+        capture_output=True,
+        text=True,
+        errors="replace",
+        check=True,
     ).stdout
     rows = []
     for line in out.splitlines():

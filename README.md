@@ -133,8 +133,8 @@ Pinned tools (published to every agent at the gateway): `calculate`, `check`, `a
 | `npv` | `behemath_npv` | Net present value at a rate in % per period; the first flow is at period 0 and not discounted (first_period 0, the default); for a spreadsheet's NPV(rate; flows) pass first_period 1. |
 | `irr` | `behemath_irr` | Internal rate of return in % per period of the flows (not annualised); refuses when there is none or more than one. |
 | `loan-schedule` | `behemath_loan_schedule` | Loan repayment schedule (annuity or differentiated), payments at period end: payment, a row per period, totals; ends at exactly 0. |
-| `future-value` | `behemath_future_value` | Future value of an amount plus optional payments at the end of each period; no sign convention, amounts keep their sign. |
-| `present-value` | `behemath_present_value` | Present value of an amount plus optional payments at the end of each period; no sign convention, amounts keep their sign. |
+| `future-value` | `behemath_future_value` | Future value of an amount plus optional payments; convention is plain (default) or cashflow (spreadsheet signs), payment_at is end (default) or begin of the period. |
+| `present-value` | `behemath_present_value` | Present value of an amount plus optional payments; convention is plain (default) or cashflow (spreadsheet signs), payment_at is end (default) or begin of the period. |
 | `cagr` | `behemath_cagr` | Compound annual growth rate in % from a start value to an end value over periods. |
 | `simple-interest` | `behemath_simple_interest` | Simple (not compounded) interest and the total: principal x rate % x periods. |
 
@@ -285,7 +285,6 @@ beherouter smoke is a separate, manually started job.
 
 From the build ledgers; each is a deliberate or deferred choice, not a hidden defect.
 
-- `future-value` and `present-value` take amounts without a sign convention, unlike spreadsheets.
 - A tiny rate over 10 000 periods exceeds the 100 000-digit limit and returns `limit_exceeded`.
 - `irr` refuses cash flows with several sign changes above 61 flows, and when it finds more
   than one rate.
