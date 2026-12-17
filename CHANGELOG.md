@@ -3,6 +3,19 @@
 Each release's section is its GitHub Release's notes. The design is
 `docs/specs/2026-12-14-behemath-design.md`.
 
+## 0.1.1 — 2026-12-17
+
+A patch of `check`, asked for by kmg-agents-core. Nothing else changes; install as for 0.1.0
+with `v0.1.1` and `behemath-0.1.1-py3-none-any.whl`.
+
+- Tonnes written «тн» and «тонн» (also «тонна», «тонны», «тонне», «тонну») are read like «т»,
+  apart from the number or glued to a scale word: «540 тыс.тн (750 × 24 × 31)» is now found
+  and wrong (558 тыс.), where 0.1.0 left it unchecked or did not find it.
+- The parenthesized shape «R (name A + name B + …)» accepts an operand name before the first
+  number, as the equals shape already did: «всего 606,8 тыс. т (АНПЗ 199,1 + ПКОП 203,3 + ПНХЗ
+  214,4)» is now found and wrong (616,8 тыс.). A name is one or two words of two letters or
+  more with no digits, so «ТС-1» or «АИ-92» is not one.
+
 ## 0.1.0 — 2026-12-16
 
 The first release: the math and computation layer of the BEHEMOTION harness. 34 operations,

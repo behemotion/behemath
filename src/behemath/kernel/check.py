@@ -50,6 +50,7 @@ from behemath.kernel.trace import Step, Trace
 Shape = Literal["equals", "parenthesized"]
 
 MAX_WORDS = 4  # name or unit words between an operand and an operator, or before `=`
+MAX_NAME_WORDS = 2  # words of an operand name opening a parenthesized calculation
 MAX_SIGNS = 2  # signs allowed before an operand
 MAX_PAREN_DEPTH = 50  # a deeper group is never read as an expression
 MAX_CALCULATIONS = 5000  # per call; more is refused, never cut silently
@@ -336,6 +337,19 @@ class _Reader:
     def words(self, index: int, limit: int = MAX_WORDS) -> int:
         stop = index + limit
         while index < stop and self.kind(index) is Kind.WORD and not self.glued_call(index):
+            index += 1
+        return index
+
+    def leading_name(self, index: int) -> int:
+        """Past an operand name at the start of a group (`(АНПЗ 199,1 + …`, `(Атырауский НПЗ
+        …`): one or two words of two letters or more, no digits, not a clause word."""
+        start = index
+        while index < start + MAX_NAME_WORDS and self.kind(index) is Kind.WORD:
+            piece = self.piece(index)
+            if self.glued_call(index) or len(piece) < 2 or not piece.isalpha():
+                return start
+            if piece.lower() in _CLAUSE:
+                return start
             index += 1
         return index
 
@@ -641,6 +655,12 @@ def _find(reader: _Reader) -> list[_Found]:
         if reader.kind(opened) is not Kind.LPAREN:
             continue
         valid, has_op = reader.group(opened)
+        body = opened + 1
+        if not valid and opened in reader.match:
+            body = reader.leading_name(opened + 1)  # `R (АНПЗ 199,1 + ПКОП 203,3)`
+            read = reader.expression(body) if body > opened + 1 else None
+            valid = read is not None and read[0] == reader.match[opened]
+            has_op = valid and read is not None and read[1]
         if not (valid and has_op):
             continue
         close = reader.match[opened]
@@ -657,7 +677,7 @@ def _find(reader: _Reader) -> list[_Found]:
         first = sign if sign is not None else result
         marked = reader.kind(first - 1) is Kind.WORD and is_approx_word(reader.piece(first - 1))
         found.append(
-            _Found("parenthesized", _Seg(opened + 1, close, True), _Seg(first, result + 1, False),
+            _Found("parenthesized", _Seg(body, close, True), _Seg(first, result + 1, False),
                    first, unit=unit, approx=marked)
         )  # fmt: skip
     return found

@@ -12,7 +12,7 @@ body:
     attributes:
       label: behemath version
       description: The `version` field of `behemath health --json`, and how you installed it (wheel, sdist, git).
-      placeholder: 0.1.0, wheel from GitHub Releases
+      placeholder: 0.1.1, wheel from GitHub Releases
     validations:
       required: true
   - type: dropdown
