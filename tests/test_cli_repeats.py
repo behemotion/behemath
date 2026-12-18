@@ -181,11 +181,13 @@ def test_a_semicolon_inside_parentheses_separates_arguments(
     assert code == 0 and json.loads(out)["expression"] == "4"
 
 
-@pytest.mark.parametrize("text", ["1e3", "2.5e-3", "1E3"])
-def test_e_notation_hint(capsys: pytest.CaptureFixture[str], text: str) -> None:
+@pytest.mark.parametrize(
+    ("text", "value"), [("1e3", "1000"), ("2.5e-3", "0.0025"), ("1E3", "1000")]
+)
+def test_e_notation_is_read(capsys: pytest.CaptureFixture[str], text: str, value: str) -> None:
     code, out, _ = run(capsys, "calculate", "--expression", text, "--json")
-    hint = json.loads(out)["error"]["hint"]
-    assert code == 11 and "10^" in hint and "* e" not in hint and "* E" not in hint
+    doc = json.loads(out)
+    assert code == 0 and (doc["value"], doc["exact"]) == (value, True)
 
 
 def test_typer_reads_the_collecting_types_from_hints_and_signature() -> None:

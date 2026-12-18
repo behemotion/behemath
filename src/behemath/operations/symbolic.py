@@ -8,6 +8,7 @@ worker process) and turn its plain-data reply into the document. SymPy is never 
 from __future__ import annotations
 
 import re
+from collections.abc import Collection
 from decimal import Decimal
 from fractions import Fraction
 from typing import Annotated, Any, Literal
@@ -140,8 +141,17 @@ def _record(call: Call, steps: list[dict[str, Any]], final: Num | None) -> None:
         call.trace.add(step["op"], step["inputs"], result, step.get("note"))
 
 
-def _check_expression(text: str, call: Call) -> None:
-    parse_expression(text, call.locale, call.settings.limits, symbolic=True)
+def _check_expression(text: str, call: Call, declared: Collection[str] = ()) -> None:
+    parse_expression(text, call.locale, call.settings.limits, declared=declared, symbolic=True)
+
+
+def _declared(sent: dict[str, Any]) -> set[str]:
+    """The names a call declares in `by` and `values`; they win over e-notation, as in the
+    worker (`kernel.symbolic.ops._declared`)."""
+    names = {str(key).strip() for key in sent.get("values") or {}}
+    if sent.get("by") is not None:
+        names.add(str(sent["by"]).strip())
+    return names
 
 
 def _expression_doc(reply: dict[str, Any], call: Call) -> dict[str, Any]:
@@ -156,7 +166,7 @@ def _expression_doc(reply: dict[str, Any], call: Call) -> dict[str, Any]:
 
 
 def _run_expression(op: str, args: dict[str, Any], call: Call) -> dict[str, Any]:
-    _check_expression(args["expression"], call)
+    _check_expression(args["expression"], call, _declared(args))
     return _expression_doc(_ask(call, op, args), call)
 
 
@@ -191,8 +201,8 @@ def integrate(args: IntegrateArgs, call: Call) -> dict[str, Any]:
     if args.by is not None:
         sent["by"] = args.by
     if args.from_ is not None and args.to is not None:
-        _check_expression(args.from_, call)
-        _check_expression(args.to, call)
+        _check_expression(args.from_, call, _declared(sent))
+        _check_expression(args.to, call, _declared(sent))
         sent["from"], sent["to"] = args.from_, args.to
     return _run_expression("integrate", sent, call)
 
@@ -250,7 +260,7 @@ def substitute(args: SubstituteArgs, call: Call) -> dict[str, Any]:
     if not values:
         raise InvalidInput("`values` is empty", hint=_PAIRS_HINT)
     for text in values.values():
-        _check_expression(text, call)
+        _check_expression(text, call, set(values))
     return _run_expression("substitute", {"expression": args.expression, "values": values}, call)
 
 
@@ -298,10 +308,11 @@ def _solution_cell(item: dict[str, Any], call: Call) -> dict[str, Any]:
 
 def solve(args: SolveArgs, call: Call) -> dict[str, Any]:
     equations = _equations(args.equations)
-    for text in equations:
-        parse_equation(text, call.locale, call.settings.limits)
-    sent: dict[str, Any] = {"equations": equations, "domain": args.domain}
     names = _names(args.for_)
+    declared = {name.strip() for name in names}
+    for text in equations:
+        parse_equation(text, call.locale, call.settings.limits, declared=declared)
+    sent: dict[str, Any] = {"equations": equations, "domain": args.domain}
     if names:
         sent["for"] = names
     reply = _ask(call, "solve", sent)

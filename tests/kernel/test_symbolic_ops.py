@@ -860,3 +860,58 @@ def test_round_3_probe_findings() -> None:
     assert time.perf_counter() - start < budget(1) and "not polynomial" not in str(
         caught.value.hint
     )
+
+
+# --- final review C1: a sampled value that is NaN or a pole is "cannot decide", not a crash ---
+
+_COUNT_EQUATIONS = [
+    "comb(n; n) = 1",
+    "perm(n; n) = 1",
+    "comb(n; n - 1) = 5",
+    "comb(2*n; n) = 6",
+    "factorial(n) / factorial(n - 1) = 5",
+    "comb(n; 2) = comb(n; n - 2)",
+    "perm(n; n) = n!",
+    "abs(comb(n; n)) = 1",
+    "comb(n; n) = 2",
+    "comb(n; n) + n = 3",
+]
+
+
+@pytest.mark.parametrize("equation", _COUNT_EQUATIONS)
+def test_solve_with_the_unknown_in_both_arguments_is_refused_cleanly(equation: str) -> None:
+    # none of these has a finite explicit list SymPy can prove: a clean refusal, never a crash
+    with pytest.raises(MathError):
+        solve(equation)
+
+
+def test_solve_comb_with_a_parameter_is_refused_cleanly() -> None:
+    with pytest.raises(MathError):
+        solve("comb(n; k) = 1", ["n"])
+
+
+def test_solve_comb_n_n_in_the_complex_domain_is_refused_cleanly() -> None:
+    with pytest.raises(MathError):
+        solve("comb(n; n) = 1", domain="complex")
+
+
+@pytest.mark.parametrize(
+    "expression",
+    ["comb(n; n)", "perm(n; n)", "comb(n; n - 1)", "comb(2*n; n)", "comb(n; k)",
+     "factorial(n) / factorial(n - 1)", "comb(n; 2) - comb(n; n - 2)", "perm(n; n) - n!"],
+)  # fmt: skip
+@pytest.mark.parametrize("op", ["simplify", "expand", "factor"])
+def test_rewrites_of_counting_functions_answer(op: str, expression: str) -> None:
+    assert r(op, expression=expression)["expression"]
+
+
+def test_a_nan_sample_never_makes_an_identity() -> None:
+    import sympy
+
+    from behemath.kernel.symbolic import ops
+
+    n = sympy.Symbol("n", real=True)
+    # SymPy: binomial(n, n) at a negative whole Float is NaN
+    assert ops._sampled(sympy.binomial(n, n) - 1, {n: sympy.Float(-2, 70)}) is None
+    assert ops._sampled(sympy.factorial(n), {n: sympy.Float(-2, 70)}) is None  # a pole
+    assert ops._sampled(n - 1, {n: sympy.Float(1, 70)}) == 0

@@ -38,14 +38,15 @@ OPERATIONS: tuple[Operation, ...] = (
     Operation(
         "calculate",
         "A",
-        "Evaluate an arithmetic expression exactly (+ - * / ^, sqrt, ln, ...); "
-        "use it instead of computing yourself. Odd roots of negative numbers are real "
-        "((-8)^(1/3) = -2, with a note).",
+        "Evaluate an expression exactly (+ - * / ^, n!, sqrt, ln, sin, log, 30°); use it instead "
+        "of computing yourself. `define` takes named formulas. Odd roots are real: "
+        "(-8)^(1/3) = -2.",
         arith.CalculateArgs,
-        ValueResult,
+        arith.CalculateResult,
         arith.calculate,
         {"expression": "620 × 24 × 30"},
         pinned=True,
+        human=arith.calculate_lines,
     ),
     Operation(
         "percent-of",

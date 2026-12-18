@@ -2,7 +2,7 @@
 
 The math and computation layer of the BEHEMOTION harness: exact arithmetic, percentages, a
 checker for the arithmetic in a text, table statistics, symbolic algebra and calculus, finance
-and unit conversion, for agents that must not compute numbers in their heads. Version 0.1.3,
+and unit conversion, for agents that must not compute numbers in their heads. Version 0.1.4,
 34 operations on two surfaces.
 
 [![CI](https://github.com/behemotion/behemath/actions/workflows/ci.yml/badge.svg)](https://github.com/behemotion/behemath/actions/workflows/ci.yml)
@@ -10,7 +10,7 @@ and unit conversion, for agents that must not compute numbers in their heads. Ve
 
 ## Status
 
-v0.1.3 (2026-12-18), the Azerbaijani locale and a fix for Typer 0.29.5 on v0.1.1 (2026-12-17) and v0.1.0 (2026-12-16): all 34 operations exist on both surfaces, `bash scripts/ci.sh`
+v0.1.4 (2026-12-18), one function table for `calculate` and the symbolic verbs, `n!`, `°`, e-notation and `define` on `calculate`, on v0.1.3 (2026-12-18), the Azerbaijani locale and a fix for Typer 0.29.5, on v0.1.1 (2026-12-17) and v0.1.0 (2026-12-16): all 34 operations exist on both surfaces, `bash scripts/ci.sh`
 passes, and the beherouter mount is proved by `bash scripts/beherouter_smoke.sh` against
 beherouter v0.2.8. It is a library and two command-line programs, not a running service, and it
 is not on PyPI: install it from a GitHub Release (below). Changes are in
@@ -25,7 +25,7 @@ beheaxi, the CLI framework, is installed from its git tag:
 ```bash
 uv venv && source .venv/bin/activate
 uv pip install "beheaxi @ git+https://github.com/behemotion/beheaxi@v0.2.3" \
-  "behemath[mcp] @ https://github.com/behemotion/behemath/releases/download/v0.1.3/behemath-0.1.3-py3-none-any.whl"
+  "behemath[mcp] @ https://github.com/behemotion/behemath/releases/download/v0.1.4/behemath-0.1.4-py3-none-any.whl"
 behemath calculate --expression "620 × 24 × 30"
 ```
 
@@ -86,7 +86,7 @@ Pinned tools (published to every agent at the gateway): `calculate`, `check`, `a
 
 | Verb | MCP tool | What it does |
 |---|---|---|
-| `calculate` | `behemath_calculate` (pinned) | Evaluate an arithmetic expression exactly (+ - * / ^, sqrt, ln, ...); use it instead of computing yourself. Odd roots of negative numbers are real ((-8)^(1/3) = -2, with a note). |
+| `calculate` | `behemath_calculate` (pinned) | Evaluate an expression exactly (+ - * / ^, n!, sqrt, ln, sin, log, 30°); use it instead of computing yourself. `define` takes named formulas. Odd roots are real: (-8)^(1/3) = -2. |
 | `percent-of` | `behemath_percent_of` | What percent one number is of another (part / whole x 100). |
 | `percent-change` | `behemath_percent_change` | The percentage change from an old value to a new one, with the difference. |
 | `percent-apply` | `behemath_percent_apply` | Raise or lower a base value by a percentage (base x (1 + percent / 100)). |
@@ -151,6 +151,92 @@ Pinned tools (published to every agent at the gateway): `calculate`, `check`, `a
 |---|---|---|
 | `health` | `behemath_health` (pinned) | Report the tool's version, library versions and a self-test. |
 
+## Expression grammar
+
+`calculate` and the symbolic verbs (`solve`, `simplify`, `expand`, `factor`, `differentiate`,
+`integrate`, `substitute`) read the same function names from one table, with 32 names and the
+constants `pi` and `e`. `verify` with `vars` reads the same table (it evaluates with the
+`calculate` grammar). `check`, the text reading of `verify` (`verify` without `vars`) and
+`calculate-units` do not: they keep their own ten function names (see Known limits).
+
+- rounding and size: `abs`, `floor`, `ceil`, `trunc`, `sign`, `round` (not in the symbolic
+  verbs), `min`, `max`, `mod`
+- roots, powers and logarithms: `sqrt`, `root(x; n)`, `exp`, `ln`, `log` (natural, or
+  `log(x; b)` for base `b`), `log2`, `log10`
+- trigonometry in radians: `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `sinh`, `cosh`, `tanh`
+- counting: `factorial`, `comb`, `perm`, `gcd`, `lcm`
+- several values: `sum`, `mean` (two or more arguments)
+
+`n!` is the factorial (`5!` is 120; write `(3!)!`, not `3!!`). A number followed by `°` is in
+degrees and is multiplied by π/180: `sin(30°)`. `calculate` and `verify` also read `30 deg`. e-notation is a
+number: `1e3` is 1000 and `2.5E-4` is 0.00025, in expressions, in number arguments, in `vars`
+and in table cells; the exponent is at most 1000 either way (`1e1001` is refused, "exponent is
+too large"). A name given in `vars`, `for`, `by` or `values` wins over an e-number of that spelling
+(`vars: {"e3": 2}` keeps `e3` a variable, and `1e3` is then refused as a missing operator) and,
+where no `(` follows it, over a function name. Followed by `(`, `calculate` refuses it ("`mean`
+is a variable, not a function"), while a symbolic verb still reads the function:
+`substitute` of `mean(x; 2)` with `values {"mean": 3, "x": 1}` gives `3/2`. `vars` still refuses only the ten names `calculate` had before 0.1.4
+(`sqrt abs min max round floor ceil ln log10 exp`) and the constants.
+
+In `calculate` the results of `factorial`, `comb`, `perm`, `gcd`, `lcm`, `mod`, `trunc`, `sign`,
+`sum`, `mean`, `min`, `max`, `root` of a perfect power and `log(x; b)` are exact values when
+they are rational (`5!` is 120, `log(8; 2)` is 3; `log(x; b)` only when x^m = b^p with m up to
+64, so `log(2; 2^80)` = 0.0125 is `exact: false`). A rational that does not terminate is printed
+rounded and marked `exact: false`, like `1/3`: `mean(1; 2; 4)` prints `2.333333`, `exact: false`. The other results of the trigonometric, logarithmic and
+exponential functions are computed to 50 digits and are `exact: false`, except where the
+evaluator can prove the value rational (`sin(0)`, `log(8; 2)`).
+
+Trigonometry in `calculate`, for an exact argument, is right to 50 digits and is refused when
+about 2500 leading digits cancel against a multiple of π/2; the argument may be up to 10^1000.
+An argument that is itself inexact (anything computed from `pi`, `sqrt(2)` or `30°`, which
+carry about 80 digits) gives a result rounded to the decimal places the argument supports, and
+is refused when fewer than 50 are supported:
+
+```
+$ behemath calculate --expression "sin(30°)" --json
+{"ok": true, "value": "0.5", "exact": false, "formatted": "0.5"}
+$ behemath calculate --expression "sin(pi)"
+≈ 0
+$ behemath calculate --expression "tan(90°)"
+error: tan is not defined here
+hint: the argument is at or too close to a pole of tan
+$ behemath calculate --expression "sin(sqrt(2) * 10^40)" --json
+{"ok": false, "error": {"code": "limit_exceeded", "message": "the argument of sin is known to too few digits", "hint": "it is a rounded value of about 80 digits and is too large; give the argument exactly"}}
+```
+
+`simplify` gives the exact forms: `sin(pi/6)` is `1/2` and `cos(pi/2)` is `0`.
+
+In the symbolic verbs, `solve` with the unknown inside `factorial`, `comb` or `perm` returns
+only whole, non-negative solutions (with a note) and refuses when the answer is not a finite
+list of explicit solutions: `n! = 120` and `comb(n; 2) = 10` are refused ("no closed-form
+solution found"), while `comb(n; 1) = 4` and `perm(n; 2) = 20` solve (`n` is 4 and 5). The other
+symbolic verbs use the continuous extension. `perm(n; k)`
+and `comb(n; k)` with a symbolic `n` are refused above k = 100 and k = 1000. `gcd` and `lcm`
+take numbers only.
+
+### Formula sheet
+
+`calculate` takes `define`, a mapping of name to expression. A definition may use `vars`,
+constants and other definitions in any order; behemath orders them by dependency. A cycle, a
+name that is also in `vars`, and the name of a function or a constant (all 32 and `pi`, `e`)
+are `invalid_input`; at most 200 definitions. `define` comes through `--input` on the CLI; there
+is no `--define` option. The result has `values` (name to `{value, exact, formatted}`, in
+dependency order); definitions pass to each other unrounded; with an `expression` too, the
+result also has its `value`, and without one it has `values` and no `value`. `verify` and
+`calculate-units` do not take `define`.
+
+```
+$ cat sheet.json
+{"define": {"margin": "revenue - cost", "margin_pct": "margin / revenue * 100", "tax": "margin * 20%"},
+ "vars": {"revenue": 1250.5, "cost": 830}}
+$ behemath calculate --input sheet.json --json
+{"ok": true, "values": {"margin": {"value": "420.5", "exact": true, "formatted": "420.5"}, "margin_pct": {"value": "33.626549", "exact": false, "formatted": "33.626549"}, "tax": {"value": "84.1", "exact": true, "formatted": "84.1"}}}
+$ behemath calculate --input sheet.json
+margin = 420.5
+margin_pct ≈ 33.626549
+tax = 84.1
+```
+
 ## Results and exactness
 
 A success is a document with `"ok": true` and, for a headline number, three fields: `value` (a
@@ -212,6 +298,10 @@ process behind.
 | `BEHEMATH_WORKERS` | 2 | symbolic worker processes the MCP server keeps (1 to 8), each with the time and memory limits above |
 
 The time limit counts from when a call arrives: time spent waiting for a free worker counts.
+`calculate` and `verify` with `vars` run in the calling process and ask the clock before every
+operation and function call, so they stop within the limit plus one step (a single step is
+bounded by the digit limit; the longest, a `comb` just under it, takes about a second). The
+limit only ever turns a result into `limit_exceeded`, never into another value.
 When every worker stays busy for the whole limit, the call returns `limit_exceeded` ("the
 symbolic worker is busy", retry) without having been sent. Workers start when first needed and
 stop with the server or when it dies. `health` never waits for a busy worker: it reports
@@ -308,8 +398,48 @@ From the build ledgers; each is a deliberate or deferred choice, not a hidden de
   prints indented JSON. Duplicate keys in a JSON request keep the last silently. A missing file
   named by `BEHEMATH_CONFIG` is silently ignored.
 - Steps show rounded intermediates without a mark (`1/3*3` shows `0.333333`, then `1`).
-- e-notation (`1e3`) is not in the expression grammar; the hint gives the plain forms
-  (`1000` or `1*10^3`). In the symbolic verbs `1e3` reads as `1 * e3`.
+- e-notation is read in expressions, number arguments, `vars` and table cells, but not yet in
+  the quantities of a `calculate-units` expression (`1e3 m` is refused) or in the `factors` of
+  `convert` (`"8.5e-1 t/m3"` is refused). The exponent is at most 1000 either way: beyond it
+  an expression is refused ("exponent is too large"; in the symbolic verbs `1e1001` was the
+  symbol `e1001` times 1 before 0.1.4). A table cell such as `"1e5"`, which 0.1.3 skipped as
+  text, is counted as a number since 0.1.4, so a total can differ from 0.1.3 (`"1e5"` and
+  `"2"` summed to 2, now 100002); a cell in e-notation beyond what a cell may hold
+  (`"1e1000"`) is skipped as "not a number". In the symbolic verbs
+  a number glued to `e` or `E` and an exponent with an optional sign is a number since 0.1.4:
+  `1e3`, `1e+3` (was `e + 3`), `2e-3`, `2E-3` (was `2*E - 3`); `2e-3x` keeps the
+  old reading (2·e − 3x) because a letter follows the digits, `2e-3 x` and `2e-3*x` are
+  0.002·x, `2e - 3` with spaces is unchanged, and a symbol of that spelling declared in `for`,
+  `by` or `values` wins, also inside `integrate` bounds.
+- `check` and the text reading of `verify` keep their own ten function names and their own
+  reading of free text. `verify` with `vars` evaluates with the `calculate` grammar and reads
+  everything new (`sin`, `log(x; b)`, `!`, `°`, `deg`, `1e3`). `verify` without `vars` first
+  reads the expression as `check` does; when that finds no calculation it falls back to the
+  `calculate` grammar, so a bare `1e3`, `30°`, `30 deg` and `sin(30 deg)` are read there
+  (`verify --expression 1e3 --claimed 120` says `right: false`, correct 1000; 0.1.3 refused
+  these). What the text reading does take keeps its reading: `30° + 1` is 31 and `2 * 30°`
+  is 60 (the mark is not degrees there), `5!` is 120, and `sin(0)`, `sin(30°)`, `gcd(12; 18)`
+  and `sin(0) + 5!` are refused as unknown functions.
+- `deg` as a word (`30 deg`) is read by `calculate` and `verify`; the symbolic verbs read only
+  `°` (`30 deg` is `30*deg` there).
+- A name given in `vars` or `define` wins over a scale word only as it is written or in lower
+  case: with `vars {"K": 3}`, `2 K` is refused as a missing operator (0.1.3 read 2000), while
+  with `vars {"k": 3}` both `2 k` and `2 K` are refused.
+- A function with a jump, applied to an inexact value, can land on the wrong side of the jump:
+  `mod(sqrt(2)^2; 2)` prints `≈ 2` (the true value is 0) and `trunc(sqrt(2)^2)` prints `≈ 1`,
+  like `floor(sqrt(2)^2)` in 0.1.3. All are marked `exact: false`.
+- `log(x; b)` is exact only when x^m = b^p with m up to 64; other bases give a 50-digit
+  result marked `exact: false`.
+- `cos(pi/2)` and `sin(pi)` print `≈ 0` in `calculate`, because `pi` is a value of about 80
+  digits and not a symbol; `simplify` gives the exact 0.
+- A result computed from an inexact value does not carry an error bound. When the inexact
+  value lost digits to cancellation, the result is still printed as if it had its full
+  precision: `(sqrt(2)*10^60 + 1/3) - sqrt(2)*10^60` has about 20 known digits, and a
+  function of it still prints 50. This holds for every inexact result since 0.1.0.
+- Before 0.1.4 the 50-digit value of an inexact result was rounded twice, which could make its
+  last (50th) digit wrong; it is now rounded once, so a result can differ in the last digit
+  from 0.1.3. A value shown at fewer places is rounded again from the 50-digit value, so at
+  `places` 48–49 the last shown digit can be off by one (`tan(-883/263)` at `places` 49).
 - FastMCP prints one INFO line on stderr before behemath's JSON log lines.
 - beherouter v0.2.8: `beherouter serve` hangs on calls to an `mcp-stdio` surface (observed
   2026-12-14: listing works, a tool call never answers). `beherouter health --deep`

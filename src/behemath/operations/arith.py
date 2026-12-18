@@ -8,14 +8,18 @@ from collections.abc import Mapping
 from fractions import Fraction
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from behemath.kernel.arith import balance, percent_apply, percent_change, percent_of, shares
-from behemath.kernel.errors import InvalidInput, LimitExceeded
-from behemath.kernel.expr.evaluate import CONSTANTS, FUNCTIONS, evaluate
+from behemath.kernel.errors import BehemathError, InvalidInput, LimitExceeded, out_of_time
+from behemath.kernel.expr.evaluate import calls_in, evaluate, evaluate_sheet, names_in
+from behemath.kernel.expr.functions import CONSTANTS, LEGACY, NAMES
 from behemath.kernel.expr.parser import parse_expression
+from behemath.kernel.expr.sheet import order
+from behemath.kernel.expr.tree import Node
 from behemath.kernel.numbers import Num, canonical, round_places, round_significant
 from behemath.operations.common import (
+    INEXACT,
     Call,
     CommonArgs,
     Headline,
@@ -33,16 +37,34 @@ _NAME = re.compile(r"[^\W\d]\w*")
 # --- calculate -------------------------------------------------------------------------------
 
 
+MAX_DEFINITIONS = 200
+
+
 class CalculateArgs(CommonArgs):
-    expression: str
+    expression: str | None = Field(default=None, description="required unless `define` is given")
     vars: dict[str, Number] = Field(default_factory=dict)
+    define: dict[str, str] = Field(
+        default_factory=dict,
+        description="name → expression; a definition may use `vars`, constants and other "
+        "definitions",
+    )
+
+    @model_validator(mode="after")
+    def _something_to_compute(self) -> CalculateArgs:
+        if self.expression is None and not self.define:
+            raise ValueError("give `expression`, `define`, or both")
+        return self
+
+
+class CalculateResult(ValueResult):
+    values: dict[str, Headline] | None = None
 
 
 def read_vars(raw: Mapping[str, str], call: Call) -> dict[str, Num]:
     """The `vars` argument as numbers; a name must not shadow a function or a constant."""
     variables: dict[str, Num] = {}
     for name, text in raw.items():
-        if _NAME.fullmatch(name) is None or name in FUNCTIONS or name in CONSTANTS:
+        if _NAME.fullmatch(name) is None or name in LEGACY or name in CONSTANTS:
             raise InvalidInput(
                 f"bad variable name {name!r}",
                 hint="a name is letters, digits and `_`, not starting with a digit, "
@@ -52,13 +74,95 @@ def read_vars(raw: Mapping[str, str], call: Call) -> dict[str, Num]:
     return variables
 
 
+def _definition_names(define: Mapping[str, str], variables: Mapping[str, Num]) -> None:
+    if len(define) > MAX_DEFINITIONS:
+        raise LimitExceeded("too many definitions", hint=f"the limit is {MAX_DEFINITIONS}")
+    for name in define:
+        if _NAME.fullmatch(name) is None:
+            raise InvalidInput(
+                f"bad name {name!r} in define",
+                hint="a name is letters, digits and `_`, not starting with a digit",
+            )
+        if name in variables:
+            raise InvalidInput(f"`{name}` is defined and also in vars", hint="give each name once")
+        if name in NAMES or name in CONSTANTS:
+            kind = "function" if name in NAMES else "constant"
+            raise InvalidInput(
+                f"`{name}` is a {kind} name and cannot be defined", hint="pick another name"
+            )
+
+
+def _named(name: str, exc: BehemathError) -> BehemathError:
+    return type(exc)(f"`{name}`: {exc.message}", hint=exc.hint)
+
+
 def calculate(args: CalculateArgs, call: Call) -> dict[str, Any]:
     variables = read_vars(args.vars, call)
     limits = call.settings.limits
-    tree = parse_expression(args.expression, call.locale, limits, declared=set(variables))
     notes: list[str] = []
-    value = evaluate(tree, args.expression, variables, limits, call.rounding, call.trace, notes)
-    return with_notes(call.headline(value), notes)
+    if not args.define:
+        assert args.expression is not None
+        tree = parse_expression(args.expression, call.locale, limits, declared=set(variables))
+        value = evaluate(
+            tree,
+            args.expression,
+            variables,
+            limits,
+            call.rounding,
+            call.trace,
+            notes,
+            call.expired,
+        )
+        return with_notes(call.headline(value), notes)
+    _definition_names(args.define, variables)
+    declared = set(variables) | set(args.define)
+    trees: dict[str, Node] = {}
+    for name, text in args.define.items():
+        try:
+            trees[name] = parse_expression(text, call.locale, limits, declared=declared)
+        except BehemathError as exc:
+            raise _named(name, exc) from None
+    names = order(
+        {n: [u for u in names_in(t) + calls_in(t) if u in trees] for n, t in trees.items()}
+    )
+    final = None
+    if args.expression is not None:
+        final = (
+            parse_expression(args.expression, call.locale, limits, declared=declared),
+            args.expression,
+        )
+    values, headline = evaluate_sheet(
+        [(n, trees[n], args.define[n]) for n in names],
+        final,
+        variables,
+        limits,
+        call.rounding,
+        call.trace,
+        notes,
+        call.expired,
+    )
+    doc: dict[str, Any] = {} if headline is None else call.headline(headline)
+    shown: dict[str, Any] = {}
+    for name, num in values.items():  # printing a 100,000-digit value takes a while
+        if call.expired():
+            raise _named(name, out_of_time(limits.time_limit_s))
+        shown[name] = call.headline(num)
+    doc["values"] = shown
+    return with_notes(doc, notes)
+
+
+def calculate_lines(doc: Mapping[str, Any]) -> list[str]:
+    """`name = value` (or `name ≈ value`) per definition, then the headline when there is one,
+    then the note: what a plain `calculate` prints."""
+    lines = [
+        f"{name} {'=' if cell['exact'] else INEXACT} {cell['formatted']}"
+        for name, cell in (doc.get("values") or {}).items()
+    ]
+    if "formatted" in doc:
+        lines.append(marked(doc))
+    if doc.get("note"):
+        lines.append(f"note: {doc['note']}")
+    return lines
 
 
 # --- percentages -----------------------------------------------------------------------------

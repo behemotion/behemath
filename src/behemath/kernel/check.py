@@ -40,12 +40,18 @@ from behemath.kernel.claims import (
     split_approx,
 )
 from behemath.kernel.errors import BehemathError, InvalidInput, LimitExceeded
-from behemath.kernel.expr.evaluate import FUNCTIONS, evaluate
+from behemath.kernel.expr.evaluate import evaluate
 from behemath.kernel.expr.parser import parse_expression
 from behemath.kernel.limits import Limits
 from behemath.kernel.numbers import Locale, Num, Rounding, canonical, is_terminating
 from behemath.kernel.textscan import CURRENCY, IGNORABLE, Kind, TextToken, factorial, scan_text
 from behemath.kernel.trace import Step, Trace
+
+# The function names `check` reads in prose. Fixed on purpose: the expression grammar grows
+# (expansion spec 5.1) and prose such as "sum (120 + 30)" must keep its reading.
+_FUNCTIONS: frozenset[str] = frozenset(
+    {"sqrt", "abs", "min", "max", "round", "floor", "ceil", "ln", "log10", "exp"}
+)
 
 Shape = Literal["equals", "parenthesized"]
 
@@ -915,10 +921,10 @@ class _Judge:
                     f"`{reader.piece(index)}` cannot be read",
                     "write the calculation with + − × / ^ only",
                 )
-            if reader.glued_call(index) and reader.piece(index).lower() not in FUNCTIONS:
+            if reader.glued_call(index) and reader.piece(index).lower() not in _FUNCTIONS:
                 return (
                     f"`{reader.piece(index)}(` is not a function behemath knows",
-                    "use one of: " + ", ".join(sorted(FUNCTIONS)),
+                    "use one of: " + ", ".join(sorted(_FUNCTIONS)),
                 )
         return None
 

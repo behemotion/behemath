@@ -20,7 +20,7 @@ from __future__ import annotations
 import itertools
 import json
 import math
-from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from fractions import Fraction
 from typing import Any, NamedTuple
@@ -129,16 +129,23 @@ class _Trace:
 
 class _Context:
     def __init__(
-        self, locale: Locale, limits: Limits, trace: _Trace, complex_domain: bool = False
+        self,
+        locale: Locale,
+        limits: Limits,
+        trace: _Trace,
+        complex_domain: bool = False,
+        declared: Collection[str] = (),
     ) -> None:
         self.locale = locale
         self.limits = limits
         self.trace = trace
         self.symbols = Symbols(complex_domain)
+        # the names the call declares in `for`, `by` and `values`: they win over e-notation
+        self.declared = frozenset(declared)
 
     def expression(self, text: str, record: bool = True) -> Any:
         """Parse and translate; the operation's own input is recorded as the `parse` step."""
-        expr = translate.expression(text, self.locale, self.symbols, self.limits)
+        expr = translate.expression(text, self.locale, self.symbols, self.limits, self.declared)
         if record and self.trace.on:
             self.trace.add("parse", [text], printer.text(expr))
         return expr
@@ -147,7 +154,9 @@ class _Context:
         """A single variable name, as its SymPy symbol."""
         refused = InvalidInput(f"`{text}` in `{field}` is not a variable name", hint=_NAME_HINT)
         try:
-            node = parse_expression(text, self.locale, self.limits, symbolic=True)
+            node = parse_expression(
+                text, self.locale, self.limits, declared=self.declared, symbolic=True
+            )
         except InvalidInput:
             raise refused from None
         if not isinstance(node, Name) or node.name in translate.CONSTANTS:
@@ -175,7 +184,7 @@ def _is_real_number(value: Any) -> bool | None:
     if real is not None:
         return bool(real)
     approx = sympy.N(value, _WORK)
-    if not approx.is_number:
+    if not approx.is_number or approx.has(sympy.nan):
         return None
     re, im = approx.as_real_imag()
     return bool(abs(im) <= _TINY * (1 + abs(re)))
@@ -254,7 +263,7 @@ def _numeric_ok(op: str, value: Any, complex_domain: bool = False) -> bool:
     elif value.is_positive is not None:
         return bool(value.is_positive)
     approx = sympy.N(value, _WORK)
-    if not approx.is_number:
+    if not approx.is_number or approx.has(sympy.nan):
         return False
     re, im = approx.as_real_imag()
     if op == "!=":
@@ -757,7 +766,10 @@ def _agrees_under_real_reading(before: Any, after: Any) -> bool:
         a, b = left.xreplace(point), right.xreplace(point)
         if a.has(sympy.zoo, sympy.nan) or b.has(sympy.zoo, sympy.nan):
             continue
-        if abs(sympy.N(a - b, _WORK)) > _TINY * (1 + abs(sympy.N(a, 20))):
+        gap, size = sympy.N(a - b, _WORK), sympy.N(a, 20)
+        if gap.has(sympy.nan) or size.has(sympy.nan):
+            continue  # no value at this point, like the exact NaN above
+        if abs(gap) > _TINY * (1 + abs(size)):
             return False
     return True
 
@@ -1367,7 +1379,11 @@ def _substitute(args: Mapping[str, Any], ctx: _Context) -> dict[str, Any]:
     is checked (`x/x` at 0 is a division by zero, `sqrt(x)^2` at -4 is not real), exactly as
     `solve` reads the domain; odd roots of negative numbers are real."""
     text = str(args["expression"])
-    expr = ctx.expression(text)
+    ctx.symbols.defer_big = True  # this first read only names the symbols and the trace
+    try:
+        expr = ctx.expression(text)
+    finally:
+        ctx.symbols.defer_big = False
     values = args.get("values") or {}
     if not values:
         raise InvalidInput("`values` is empty", hint='give at least one value, e.g. {"x": "2"}')
@@ -1378,7 +1394,7 @@ def _substitute(args: Mapping[str, Any], ctx: _Context) -> dict[str, Any]:
         replacement = ctx.expression(str(value), record=False)
         by_name[str(symbol)] = replacement
         shown.append(f"{symbol} = {printer.text(replacement)}")
-    node = parse_expression(text, ctx.locale, ctx.limits, symbolic=True)
+    node = parse_expression(text, ctx.locale, ctx.limits, declared=ctx.declared, symbolic=True)
     read_before = ctx.symbols.odd_roots_read
     ctx.symbols.odd_roots_read = False
     result = translate.evaluate(node, ctx.symbols, ctx.limits, by_name)
@@ -1560,7 +1576,10 @@ def _is_zero(value: Any) -> bool | None:
     if value.free_symbols:
         zero = sympy.simplify(value).is_zero
         return None if zero is None else bool(zero)
-    return None if abs(sympy.N(value, _PRECISION)) < _TINY else False
+    approx = sympy.N(value, _PRECISION)
+    if approx.has(sympy.nan):
+        return False  # no value: not a zero
+    return None if abs(approx) < _TINY else False
 
 
 def _small_residual(check: Any, mapping: dict[Any, Any]) -> bool:
@@ -1738,7 +1757,7 @@ def _row_holds_in_floats(values: Sequence[Any], assign: dict[Any, Any], problem:
         if at.has(sympy.zoo, sympy.nan) or at.free_symbols:
             return False
         approx = sympy.N(at, _WORK + 10)
-        if not approx.is_number:
+        if not approx.is_number or approx.has(sympy.nan):
             return False
         re, im = approx.as_real_imag()
         if not problem.complex_domain:
@@ -1963,14 +1982,20 @@ def _covered(
         if not any(
             all(_satisfied(r, point) for r in row.relations)
             and all(
-                v.exact is not None
-                and abs(sympy.N(v.exact.xreplace(point), _WORK) - h) <= _TINY * (1 + abs(h))
+                v.exact is not None and _close(sympy.N(v.exact.xreplace(point), _WORK), h)
                 for v, h in zip(row.values, here, strict=True)
             )
             for row in rows
         ):
             return False
     return True
+
+
+def _close(a: Any, b: Any) -> bool:
+    """Two sampled values agree to 40 digits; a NaN agrees with nothing."""
+    if a.has(sympy.nan) or b.has(sympy.nan):
+        return False
+    return bool(abs(a - b) <= _TINY * (1 + abs(b)))
 
 
 def _row(values: tuple[Any, ...], relations: Sequence[Any]) -> _Row:
@@ -2351,8 +2376,8 @@ def _complex_identity(problem: _Problem) -> bool:
         if not _in_domain(problem, mapping):
             continue
         for expr in problem.exprs:
-            value = sympy.N(expr.xreplace(mapping), _WORK)
-            if not value.is_number or abs(value) > _TINY:
+            value = _sampled(expr, mapping)
+            if value is None or abs(value) > _TINY:
                 return False
     return True
 
@@ -2684,14 +2709,27 @@ def _inner_point(piece: Any) -> Any:
     return sympy.Integer(1)
 
 
+def _sampled(expr: Any, mapping: dict[Any, Any]) -> Any | None:
+    """`expr` at a sample point, to 60 digits; None when it has no finite value there (SymPy
+    gives NaN for `binomial(n, n)` at a Float, mpmath raises at a pole of gamma). None means
+    "cannot decide at this point": a caller never counts it as a zero."""
+    try:
+        value = sympy.N(expr.xreplace(mapping), _WORK)
+    except (ValueError, ZeroDivisionError):
+        return None
+    if not value.is_number or value.has(sympy.nan, sympy.zoo, sympy.oo, -sympy.oo):
+        return None
+    return value
+
+
 def _small_on_points(expr: Any, x: Any, points: Sequence[Any], problem: _Problem) -> bool:
     """A cheap numeric screen before any simplification: 0 to 50 digits at every point."""
     for point in points:
         mapping = {x: sympy.Float(point, _WORK + 10)}
         if not _in_domain(problem, mapping):
             continue
-        value = sympy.N(expr.xreplace(mapping), _WORK)
-        if not value.is_number or abs(value) > sympy.Float(10) ** -50:
+        value = _sampled(expr, mapping)
+        if value is None or abs(value) > sympy.Float(10) ** -50:
             return False
     return True
 
@@ -3263,7 +3301,7 @@ def _confirmed(f: Callable[[Any], Any], check: Any, x: Any, root: Any) -> Any | 
         slope = abs(up - down) / (2 * h)
         text = mpmath.nstr(again, 110, strip_zeros=False)
     value = check.xreplace({x: sympy.Float(text, 110)}).evalf(80)
-    if not value.is_number:
+    if not value.is_number or value.has(sympy.nan):
         return None
     if abs(value) > sympy.Float("1e-60") * (
         1 + sympy.Float(str(slope), 30) * (1 + abs(sympy.Float(text, 30)))
@@ -3481,8 +3519,10 @@ def _vanishes(exprs: Sequence[Any], row: _Row, problem: _Problem) -> bool:
         if value.free_symbols:
             if sympy.simplify(value) != 0:
                 return False
-        elif abs(sympy.N(value, _WORK)) > _TINY:
-            return False
+        else:
+            approx = sympy.N(value, _WORK)
+            if approx.has(sympy.nan) or abs(approx) > _TINY:
+                return False
     return True
 
 
@@ -4025,7 +4065,7 @@ def _answer_at(outcome: _Outcome, problem: _Problem, assign: dict[Any, Any]) -> 
             for k in range(-40, 41):
                 value = expr.xreplace({outcome.family_symbol: k})
                 approx = sympy.N(value, 30)
-                if approx.is_real and abs(approx) < _WINDOW:
+                if approx.is_real and not approx.has(sympy.nan) and abs(approx) < _WINDOW:
                     points.add((_number_key(value),))
     return ("points", frozenset(points), frozenset(components))
 
@@ -4458,6 +4498,43 @@ def _outcome(problem: _Problem, occurring: list[str]) -> _Outcome:
     return outcome
 
 
+_NOTE_WHOLE = "the arguments of factorial, comb and perm are whole numbers that are not negative"
+
+
+def _keep_whole_solutions(outcome: _Outcome, problem: _Problem, whole: Sequence[Any]) -> None:
+    """Arguments of factorial/comb/perm that hold an unknown are whole numbers, not negative:
+    SymPy expands `perm(x; 2)` to `x*(x - 1)` and loses that, so the explicit solutions are
+    filtered here and every other kind of answer is refused."""
+    wanted = set(problem.unknowns)
+    checks = [w for w in whole if w.free_symbols & wanted]
+    if not checks or outcome.kind == "none":
+        return
+    refusal = MathError(
+        "cannot solve for a variable inside factorial, comb or perm",
+        hint="try whole values with `substitute`",
+    )
+    if outcome.kind != "finite" or problem.params or outcome.families or outcome.special_cases:
+        raise refusal
+    kept = []
+    for row in outcome.rows:
+        if row.conditions or any(v.exact is None for v in row.values):
+            raise refusal
+        point = {u: v.exact for u, v in zip(problem.unknowns, row.values, strict=True)}
+        verdicts = []
+        for expr in checks:
+            value = expr.subs(point)
+            if value.free_symbols or value.is_integer is None or value.is_nonnegative is None:
+                raise refusal
+            verdicts.append(value.is_integer and value.is_nonnegative)
+        if all(verdicts):
+            kept.append(row)
+    outcome.rows = kept
+    if not kept:
+        outcome.kind = "none"
+    if _NOTE_WHOLE not in outcome.notes:
+        outcome.notes.append(_NOTE_WHOLE)
+
+
 def _solve(args: Mapping[str, Any], ctx: _Context) -> dict[str, Any]:
     complex_domain = ctx.symbols.complex_domain
     texts = [str(t) for t in args.get("equations") or []]
@@ -4471,7 +4548,7 @@ def _solve(args: Mapping[str, Any], ctx: _Context) -> dict[str, Any]:
             )
         if "=" not in text:
             raise InvalidInput("not an equation", hint="write `x^2 - 4 = 0`")
-        expr = translate.equation(text, ctx.locale, ctx.symbols, ctx.limits)
+        expr = translate.equation(text, ctx.locale, ctx.symbols, ctx.limits, ctx.declared)
         if ctx.trace.on:
             ctx.trace.add("parse", [text], f"{printer.text(expr)} = 0")
         exprs.append(expr)
@@ -4497,7 +4574,9 @@ def _solve(args: Mapping[str, Any], ctx: _Context) -> dict[str, Any]:
         notes=notes,
     )
     _refuse_negative_bases(problem)
-    doc = _document(_outcome(problem, occurring), problem, names)
+    outcome = _outcome(problem, occurring)
+    _keep_whole_solutions(outcome, problem, ctx.symbols.whole)
+    doc = _document(outcome, problem, names)
     if ctx.trace.on:
         ctx.trace.add(
             "solve",
@@ -4511,6 +4590,15 @@ def _solve(args: Mapping[str, Any], ctx: _Context) -> dict[str, Any]:
 # --- entry point ---------------------------------------------------------------------------
 
 
+def _declared(args: Mapping[str, Any]) -> frozenset[str]:
+    """The names a call declares, as written in `for`, `by` and the keys of `values`."""
+    names = [str(name) for name in args.get("for") or []]
+    if args.get("by") is not None:
+        names.append(str(args["by"]))
+    names.extend(str(key) for key in args.get("values") or {})
+    return frozenset(name.strip() for name in names)
+
+
 def run(
     op: str, args: Mapping[str, Any], locale: Locale, limits: Limits, steps: bool
 ) -> dict[str, Any]:
@@ -4519,7 +4607,7 @@ def run(
         raise ValueError(f"unknown symbolic operation {op!r}")
     trace = _Trace(steps)
     complex_domain = op == "solve" and args.get("domain") == "complex"
-    ctx = _Context(locale, limits, trace, complex_domain)
+    ctx = _Context(locale, limits, trace, complex_domain, _declared(args))
     if op == "solve":
         result = _solve(args, ctx)
     elif op == "differentiate":

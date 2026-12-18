@@ -38,7 +38,10 @@ def test_one_read_only_tool_per_operation() -> None:
             tool.annotations.read_only_hint is True and tool.annotations.destructive_hint is False
         )
         assert tool.output_schema and tool.input_schema["type"] == "object"
-    assert listed["behemath_calculate"].input_schema["required"] == ["expression"]
+    # neither `expression` nor `define` is required alone: one of them is (a model check)
+    calculate_schema = listed["behemath_calculate"].input_schema
+    assert "required" not in calculate_schema
+    assert {"expression", "define", "vars"} <= set(calculate_schema["properties"])
     assert set(listed["behemath_percent_of"].input_schema["required"]) == {"part", "whole"}
 
 

@@ -42,6 +42,7 @@ SPACES = "    "
 
 _DIGITS = "0123456789"
 MAX_DIGITS = 2000
+MAX_E = 1000  # the largest exponent of a number in e-notation
 
 
 @dataclass(frozen=True)
@@ -140,8 +141,8 @@ def scan_suffix(text: str, pos: int, declared: Collection[str] = ()) -> tuple[Fr
             continue
         if stop < len(text) and text[stop].isalpha():
             continue
-        if word in declared:
-            break
+        if word in declared or text[start:stop] in declared:
+            break  # a declared name wins, in the case it was declared in (`K`, `Млн`)
         multiplier = Fraction(SCALES[word])
         end = stop
         break
@@ -151,8 +152,39 @@ def scan_suffix(text: str, pos: int, declared: Collection[str] = ()) -> tuple[Fr
     return multiplier, end
 
 
-def parse_number(text: str, locale: Locale) -> Num:
-    """Parse a whole string that is one number literal with an optional sign."""
+def scan_exponent(text: str, pos: int, declared: Collection[str] = ()) -> tuple[int, int] | None:
+    """`e3`, `E-4`, `e+2` at `text[pos]`, directly after a number: the exponent and the end
+    offset, or None when this is not e-notation (a name such as `e3x`, a bare `e`, or a
+    declared name of that spelling, which wins)."""
+    if text[pos : pos + 1] not in ("e", "E"):
+        return None
+    start = pos + 1
+    negative = False
+    if text[start : start + 1] in ("+", "-", "−"):
+        negative = text[start] != "+"
+        start += 1
+    end = start
+    while end < len(text) and text[end] in _DIGITS:
+        end += 1
+    if end == start:
+        return None
+    if end < len(text) and (text[end].isalpha() or text[end] == "_"):
+        return None
+    word_end = pos + 1
+    while word_end < len(text) and (text[word_end].isalnum() or text[word_end] == "_"):
+        word_end += 1
+    if text[pos:word_end] in declared:
+        return None
+    digits = text[start:end].lstrip("0")
+    if len(digits) > 4 or int(digits or "0") > MAX_E:
+        raise InvalidInput("exponent is too large", hint=f"at most {MAX_E}")
+    exponent = int(digits or "0")
+    return (-exponent if negative else exponent), end
+
+
+def parse_number(text: str, locale: Locale, *, exponent: bool = True) -> Num:
+    """Parse a whole string that is one number literal with an optional sign; with `exponent`,
+    the literal may carry e-notation (`1e3`, `2.5E-4`) before a scale word or `%`."""
     refusal = InvalidInput(
         f"not a number: {text!r}",
         hint=("write a number like 1385.1 or `1 385,1` (ru), optionally with a scale word or %"),
@@ -165,6 +197,14 @@ def parse_number(text: str, locale: Locale) -> Num:
     if not body or body[0] not in _DIGITS:
         raise refusal
     value, end = scan_number(body, 0, locale)
+    if exponent:
+        try:
+            found = scan_exponent(body, end)
+        except InvalidInput:
+            raise refusal from None
+        if found is not None:
+            value *= Fraction(10) ** found[0]
+            end = found[1]
     multiplier, end = scan_suffix(body, end)
     if end != len(body):
         raise refusal

@@ -226,3 +226,36 @@ def test_reject_repeats_and_clip() -> None:
     assert caught.value.message == f"field `{'b' * 39}…` is listed twice"
     assert clip("x" * 40) == "x" * 40 and clip("x" * 41) == "x" * 39 + "…"
     assert name_list(["a", "b"]) == "a, b"
+
+
+def test_a_numeric_cell_reads_e_notation() -> None:
+    assert read_number("1e3", "en", L) == F(1000)
+    assert read_number("2.5E-4", "en", L) == F(25, 100000)
+    assert read_number("1e1001", "en", L) == "not a number"
+
+
+# -- final review I2: an e-notation cell beyond what a cell holds is skipped, as in 0.1.3 --------
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["1e1000", "12e999", "-1e1000", "1e997 k", "1e998 млн", "1e01000", "1e-1001", "0.01e-999",
+     "1e1001", "0e5000"],
+)  # fmt: skip
+def test_an_e_notation_cell_beyond_the_cell_range_is_not_a_number(text: str) -> None:
+    assert read_number(text, "en", L) == "not a number"
+
+
+def test_e_notation_cells_inside_the_range_are_numbers() -> None:
+    assert read_number("1e999", "en", L) == F(10) ** 999
+    assert read_number("9.99e999", "en", L) == F(999) * F(10) ** 997
+    assert read_number("1e-1000", "en", L) == F(1, 10**1000)
+    assert read_number("1e5", "en", L) == F(100_000)
+
+
+def test_a_plain_digits_cell_that_is_too_large_still_refuses_the_table() -> None:
+    for raw in ("1" + "0" * 1000, "9" * 1001, "0." + "0" * 1000 + "1"):
+        with pytest.raises(LimitExceeded) as caught:
+            read_number(raw, "en", L)
+        assert caught.value.message == "a cell is too large for a table"
+    assert read_number("1" + "0" * 999, "en", L) == F(10) ** 999

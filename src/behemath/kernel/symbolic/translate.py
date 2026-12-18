@@ -6,11 +6,14 @@ builds SymPy objects from the tree alone.
 
 from __future__ import annotations
 
+from collections.abc import Collection
 from typing import Any
 
 import sympy
 
 from behemath.kernel.errors import InvalidInput, LimitExceeded, MathError
+from behemath.kernel.expr import evaluate as exact
+from behemath.kernel.expr import functions
 from behemath.kernel.expr.parser import parse_equation, parse_expression
 from behemath.kernel.expr.tree import Binary, Call, Name, Node, Number, Unary
 from behemath.kernel.limits import Limits
@@ -36,7 +39,10 @@ _ONE_ARGUMENT: dict[str, Any] = {
     "tanh": sympy.tanh,
 }
 
-FUNCTIONS: frozenset[str] = frozenset({*_ONE_ARGUMENT, "min", "max", "log", "log10"})
+FUNCTIONS: frozenset[str] = functions.NAMES - {"round"}
+# The names D1 had before 0.1.4: bare, they are an error as before. A name new to D1 is a
+# function only when `(` follows it; bare, it is a free symbol (spec 5.1).
+D1_LEGACY: frozenset[str] = frozenset({*_ONE_ARGUMENT, "min", "max", "log", "log10"})
 CONSTANTS: frozenset[str] = frozenset({"pi", "e", "inf"})
 # Names SymPy prints for its own objects: as variables they would read like SymPy output.
 RESERVED: frozenset[str] = frozenset({"oo", "zoo", "nan", "Lambda"})
@@ -57,6 +63,11 @@ class Symbols:
         self._symbols: dict[str, sympy.Symbol] = {}
         self.constraints: list[tuple[str, Any]] = []
         self.odd_roots_read = False
+        # Arguments of factorial/comb/perm that hold a symbol: whole numbers, not negative.
+        self.whole: list[Any] = []
+        # `substitute` reads the expression once before the values go in: a perm/comb over the
+        # symbolic count cap then stays an unevaluated function, to be computed at the numbers.
+        self.defer_big = False
         # `b^e` with a symbolic exponent: the bases read as positive (solve notes it), the
         # exponents of `0^e`, and whether a negative number was raised to a symbolic power.
         self.positive_bases: list[Any] = []
@@ -86,20 +97,6 @@ class Symbols:
 
 def _function_hint() -> str:
     return "the functions are " + ", ".join(sorted(FUNCTIONS))
-
-
-def _arity(name: str, args: tuple[Any, ...], low: int, high: int | None) -> None:
-    if len(args) < low or (high is not None and len(args) > high):
-        if high is None:
-            want = f"at least {low}"
-        elif low == high:
-            want = str(low)
-        else:
-            want = f"{low} or {high}"
-        raise InvalidInput(
-            f"`{name}` takes {want} argument(s), got {len(args)}",
-            hint=f"write `{name}(...)` with {want} argument(s)",
-        )
 
 
 class Undefined(MathError):
@@ -235,7 +232,7 @@ def _power_domain(base: Any, exponent: Any, symbols: Symbols) -> None:
 def _call_domain(name: str, args: tuple[Any, ...], symbols: Symbols) -> None:
     if name == "sqrt":
         symbols.require(">=", args[0])
-    elif name in ("ln", "log10"):
+    elif name in ("ln", "log10", "log2"):
         symbols.require(">", args[0])
     elif name == "log":
         symbols.require(">", args[0])
@@ -259,7 +256,7 @@ def _check_call(name: str, args: tuple[Any, ...], node: Node) -> None:
         raise _not_real(
             node, f"is the square root of the negative number {_shown(value)}", sympy.sqrt(value)
         )
-    if name in ("ln", "log10", "log"):
+    if name in ("ln", "log10", "log2", "log"):
         for argument in args:
             if _zero(argument):
                 raise Undefined(
@@ -282,6 +279,101 @@ def _check_call(name: str, args: tuple[Any, ...], node: Node) -> None:
         raise _not_real(node, "has an argument outside [-1, 1]", function(value))
 
 
+def _whole(name: str, args: tuple[Any, ...], nonnegative: bool) -> None:
+    """Number arguments must be whole (and not negative); symbols are let through."""
+    for arg in args:
+        if arg.free_symbols:
+            continue
+        if not arg.is_integer or (nonnegative and arg.is_negative):
+            kind = "whole numbers that are not negative" if nonnegative else "whole numbers"
+            raise MathError(f"{name} needs {kind}", hint=f"got {_shown(arg)}")
+
+
+# The largest whole count k of `perm(n; k)` / `comb(n; k)` with a symbolic n: SymPy builds a
+# k-factor product and the verbs expand it. Measured: perm(n; 100) takes 0.57 s in simplify
+# (k = 200: 1.9 s, k = 500: over the 10 s worker limit); comb(n; 1000) 0.43 s (k = 2000: 0.9 s).
+_SYMBOLIC_COUNT_CAP = {"perm": 100, "comb": 1000}
+
+
+def _over_count_cap(name: str, args: tuple[Any, ...]) -> bool:
+    cap = _SYMBOLIC_COUNT_CAP.get(name)
+    return bool(
+        cap is not None and args[0].free_symbols and not args[1].free_symbols and args[1] > cap
+    )
+
+
+def _check_size(name: str, args: tuple[Any, ...], limits: Limits) -> None:
+    """Refuse before SymPy computes it, with the exact evaluator's lower bounds of the bits."""
+    if _over_count_cap(name, args):
+        cap = _SYMBOLIC_COUNT_CAP[name]
+        raise LimitExceeded(
+            f"{name} of a symbol with a count over {cap} is too large",
+            hint="give the first argument a number, or a smaller count",
+        )
+    if any(arg.free_symbols for arg in args):
+        return
+    numbers = [int(arg) for arg in args]
+    if name == "factorial":
+        bits = exact.factorial_bits(numbers[0])
+    elif numbers[1] > numbers[0]:
+        return  # 0
+    elif name == "comb":
+        bits = exact.comb_bits(*numbers)
+    else:
+        bits = exact.perm_bits(*numbers)
+    if bits * 100 > limits.max_digits * _BIT_RATIO:
+        raise LimitExceeded(
+            "a value has too many digits", hint=f"the limit is {limits.max_digits} digits"
+        )
+
+
+def _new(name: str, args: tuple[Any, ...], symbols: Symbols, limits: Limits, node: Call) -> Any:
+    """The functions added in 0.1.4, as SymPy objects."""
+    x = args[0]
+    if name == "sum":
+        return sympy.Add(*args)
+    if name == "mean":
+        return sympy.Add(*args) / len(args)
+    if name == "log2":
+        return sympy.log(x, 2)
+    if name == "sign":
+        return sympy.sign(x)
+    if name == "trunc":
+        return sympy.sign(x) * sympy.floor(sympy.Abs(x))
+    if name == "root":
+        degree = args[1]
+        if not degree.is_Integer or degree == 0:
+            raise MathError(
+                "root needs a whole degree that is not 0",
+                hint="write `root(x; 3)` for the cube root",
+            )
+        return _power(x, sympy.Rational(1, int(degree)), limits, symbols, node)
+    if name == "mod":
+        if not args[1].free_symbols and _zero(args[1]):
+            raise MathError("division by zero", hint="mod needs a divisor that is not 0")
+        symbols.require("!=", args[1])
+        return sympy.Mod(x, args[1])
+    if name in ("gcd", "lcm"):
+        if any(arg.free_symbols for arg in args):
+            raise InvalidInput(
+                f"`{name}` needs numbers", hint="its arguments may not hold a symbol"
+            )
+        _whole(name, args, False)
+        return sympy.Integer((sympy.igcd if name == "gcd" else sympy.ilcm)(*(int(a) for a in args)))
+    _whole(name, args, True)
+    for arg in args:
+        if arg.free_symbols and arg not in symbols.whole:
+            symbols.whole.append(arg)
+    if symbols.defer_big and _over_count_cap(name, args):
+        return sympy.Function(name)(*args)
+    _check_size(name, args, limits)
+    if name == "factorial":
+        return sympy.factorial(x)
+    if name == "comb":
+        return sympy.binomial(*args)
+    return sympy.ff(*args)  # perm(n; k) = n (n-1) ... (n-k+1)
+
+
 def _call(node: Call, symbols: Symbols, limits: Limits) -> Any:
     name = node.name
     if name == "round":
@@ -291,21 +383,26 @@ def _call(node: Call, symbols: Symbols, limits: Limits) -> Any:
         )
     if name not in FUNCTIONS:
         raise InvalidInput(f"unknown function `{name}`", hint=_function_hint())
+    fn = functions.TABLE[name]
+    if not functions.fits(fn, len(node.args)):
+        want = functions.wanted(fn)
+        raise InvalidInput(
+            f"`{name}` takes {want} argument(s), got {len(node.args)}",
+            hint=f"write `{name}(...)` with {want} argument(s)",
+        )
     args = tuple(_translate(arg, symbols, limits) for arg in node.args)
     _call_domain(name, args, symbols)
     if symbols.values is not None:
         _check_call(name, args, node)
     if name in ("min", "max"):
-        _arity(name, args, 1, None)
         return (sympy.Min if name == "min" else sympy.Max)(*args)
     if name == "log":
-        _arity(name, args, 1, 2)
         return sympy.log(*args)
     if name == "log10":
-        _arity(name, args, 1, 1)
         return sympy.log(args[0], 10)
-    _arity(name, args, 1, 1)
-    return _ONE_ARGUMENT[name](args[0])
+    if name in _ONE_ARGUMENT:
+        return _ONE_ARGUMENT[name](args[0])
+    return _new(name, args, symbols, limits, node)
 
 
 def _name(node: Name, symbols: Symbols) -> Any:
@@ -325,7 +422,7 @@ def _name(node: Name, symbols: Symbols) -> Any:
             f"`{name}` is a reserved name",
             hint="pick another name for a variable, such as `x` or `t_1`; infinity is `inf`",
         )
-    if name in FUNCTIONS or name == "round":
+    if name in D1_LEGACY or name == "round":
         raise InvalidInput(
             f"`{name}` is a function and needs an argument",
             hint=f"write `{name}(...)`, or pick another name for a variable",
@@ -395,14 +492,19 @@ def to_sympy(node: Node, symbols: Symbols, limits: Limits) -> Any:
     return result
 
 
-def expression(text: str, locale: Locale, symbols: Symbols, limits: Limits) -> Any:
-    node = parse_expression(text, locale, limits, symbolic=True)
+def expression(
+    text: str, locale: Locale, symbols: Symbols, limits: Limits, declared: Collection[str] = ()
+) -> Any:
+    """A declared name (from `for`, `by`, `values`) wins over e-notation of that spelling."""
+    node = parse_expression(text, locale, limits, declared=declared, symbolic=True)
     return to_sympy(node, symbols, limits)
 
 
-def equation(text: str, locale: Locale, symbols: Symbols, limits: Limits) -> Any:
+def equation(
+    text: str, locale: Locale, symbols: Symbols, limits: Limits, declared: Collection[str] = ()
+) -> Any:
     """`left - right` of an equation."""
-    parsed = parse_equation(text, locale, limits)
+    parsed = parse_equation(text, locale, limits, declared=declared)
     left = to_sympy(parsed.left, symbols, limits)
     right = to_sympy(parsed.right, symbols, limits)
     return left - right

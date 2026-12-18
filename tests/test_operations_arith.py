@@ -334,3 +334,13 @@ def test_steps_stop_at_the_output_budget() -> None:
     assert doc["steps"][-1]["result"] == doc["value"]
     assert len(json.dumps(doc)) < 2_500_000
     print(f"steps budget call took {elapsed:.2f}s")
+
+
+def test_a_variable_named_like_a_new_function_still_works() -> None:
+    doc = ok("calculate", expression="sum + mean * log", vars={"sum": 5, "mean": 2, "log": 3})
+    assert doc["value"] == "11"
+
+
+@pytest.mark.parametrize("name", ["sqrt", "round", "exp", "pi", "e"])
+def test_vars_refuses_the_old_function_names_and_constants(name: str) -> None:
+    assert fail("calculate", expression="1", vars={name: 1})[0] == "invalid_input"

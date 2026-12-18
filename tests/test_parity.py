@@ -131,3 +131,40 @@ def test_fv_pv_new_arguments_on_both_surfaces(
     cli = via_cli(op, arguments, tmp_path, capsys)
     assert cli == via_mcp(op, arguments)
     assert cli["ok"] is (arguments.get("convention") != "bogus")
+
+
+def test_calculate_define_on_both_surfaces(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    op = next(o for o in OPERATIONS if o.name == "calculate")
+    arguments = {
+        "define": {
+            "margin": "revenue - cost",
+            "margin_pct": "margin / revenue * 100",
+            "tax": "margin * 20%",
+        },
+        "vars": {"revenue": 1250.5, "cost": 830},
+        "steps": True,
+    }
+    cli = via_cli(op, arguments, tmp_path, capsys)
+    assert cli == via_mcp(op, arguments)
+    assert cli["ok"] is True and list(cli["values"]) == ["margin", "margin_pct", "tax"]
+
+
+@pytest.mark.parametrize(
+    ("arguments", "ok"),
+    [
+        ({"expression": "sin(30°) + 5!"}, True),
+        ({"expression": "1e3"}, True),
+        ({"expression": "log(8; 2)", "steps": True}, True),
+        ({"expression": "(-1)!"}, False),
+    ],
+    ids=["trig-factorial", "e-notation", "log-steps", "factorial-of-negative"],
+)
+def test_w1_grammar_on_both_surfaces(
+    arguments: dict[str, Any], ok: bool, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    op = next(o for o in OPERATIONS if o.name == "calculate")
+    cli = via_cli(op, arguments, tmp_path, capsys)
+    assert cli == via_mcp(op, arguments)
+    assert cli["ok"] is ok

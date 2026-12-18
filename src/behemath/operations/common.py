@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import time
 from collections.abc import Mapping
 from dataclasses import dataclass
 from decimal import Decimal
@@ -112,6 +113,10 @@ class Call:
     runner: Runner | None = None
     # when the call must be answered (time.monotonic()); set when `execute` receives it
     deadline: float | None = None
+
+    def expired(self) -> bool:
+        """Whether the call's time is up: what an in-process evaluation asks as it goes."""
+        return self.deadline is not None and time.monotonic() >= self.deadline
 
     def number(self, text: str, name: str) -> Num:
         try:

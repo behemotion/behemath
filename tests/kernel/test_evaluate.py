@@ -1,12 +1,13 @@
 import contextlib
 import decimal
+import math
 import time
 from fractions import Fraction as F
 
 import pytest
 
 from behemath.kernel.errors import InvalidInput, LimitExceeded, MathError
-from behemath.kernel.expr.evaluate import evaluate
+from behemath.kernel.expr.evaluate import comb_bits, evaluate, factorial_bits, perm_bits
 from behemath.kernel.expr.parser import parse_expression
 from behemath.kernel.limits import Limits
 from behemath.kernel.numbers import Num, round_places
@@ -451,3 +452,515 @@ def test_negative_base_without_a_real_value(text: str, hint: str) -> None:
     with pytest.raises(MathError, match="the result is not a real number") as caught:
         run(text)
     assert caught.value.hint is not None and hint in caught.value.hint
+
+
+@pytest.mark.parametrize(
+    ("text", "value"),
+    [
+        ("5!", F(120)), ("0!", F(1)), ("factorial(6)", F(720)), ("(2 + 1)! ^ 2", F(36)),
+        ("2 ^ 3!", F(64)), ("-3!", F(-6)), ("sqrt(16)!", F(24)),
+        ("gcd(12; 18)", F(6)), ("gcd(12; 18; 8)", F(2)), ("gcd(-12; 18)", F(6)), ("gcd(0; 5)", F(5)),
+        ("lcm(4; 6)", F(12)), ("lcm(4; 6; 10)", F(60)), ("lcm(-4; 6)", F(12)), ("lcm(0; 6)", F(0)),
+        ("comb(5; 2)", F(10)), ("comb(5; 0)", F(1)), ("comb(3; 5)", F(0)),
+        ("perm(5; 2)", F(20)), ("perm(5; 5)", F(120)), ("perm(3; 5)", F(0)),
+        ("mod(7; 3)", F(1)), ("mod(-7; 3)", F(2)), ("mod(7; -3)", F(-2)), ("mod(7.5; 2)", F(3, 2)),
+        ("mod(6; 3)", F(0)),
+        ("trunc(2.7)", F(2)), ("trunc(-2.7)", F(-2)),
+        ("sign(-3.5)", F(-1)), ("sign(0)", F(0)), ("sign(1 / 3)", F(1)),
+        ("sum(1; 2; 3.5)", F(13, 2)), ("mean(1; 2; 6)", F(3)), ("mean(1; 2)", F(3, 2)),
+        ("root(27; 3)", F(3)), ("root(16; 4)", F(2)), ("root(-8; 3)", F(-2)), ("root(1 / 4; 2)", F(1, 2)),
+        ("root(8; -3)", F(1, 2)),
+    ],
+)  # fmt: skip
+def test_exact_w1(text: str, value: F) -> None:
+    assert run(text) == Num(value, True)
+
+
+def test_inexact_inputs_stay_inexact() -> None:
+    assert run("sum(sqrt(2); 1)").exact is False
+    assert run("mean(1 / 3; 1)") == Num(F(2, 3), True)
+    assert run("root(2; 2)").exact is False
+    assert run("sign(sqrt(2))") == Num(F(1), False)
+    assert run("trunc(sqrt(2))") == Num(F(1), False)
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["(-1)!", "2.5!", "factorial(1 / 2)", "gcd(1.5; 3)", "lcm(2; 0.5)", "comb(-1; 2)",
+     "comb(5; 2.5)", "perm(5; -1)", "sqrt(2)!", "factorial(sqrt(2) ^ 2)", "mod(5; 0)",
+     "root(4; 0)", "root(-4; 2)", "root(8; 1.5)"],
+)  # fmt: skip
+def test_w1_domain_errors(text: str) -> None:
+    with pytest.raises(MathError):
+        run(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "factorial(10 ^ 9)",
+        "100000!",
+        "comb(10 ^ 9; 5 * 10 ^ 8)",
+        "perm(10 ^ 9; 10 ^ 8)",
+        "2 ^ (30!)",
+    ],
+)
+def test_w1_size_limits_are_checked_before_computing(text: str) -> None:
+    started = time.monotonic()
+    with pytest.raises(LimitExceeded):
+        run(text)
+    assert time.monotonic() - started < budget(0.5)
+
+
+def test_small_big_numbers_still_work() -> None:
+    assert run("comb(10 ^ 9; 1)") == Num(F(10**9), True)
+    assert len(str(run("1000!").value.numerator)) == 2568
+
+
+def test_w1_trace_names_the_function() -> None:
+    trace = Trace()
+    run("gcd(12; 18) + 5!", trace=trace)
+    assert [s.op for s in trace.steps] == ["gcd", "factorial", "add"]
+
+
+def test_size_guards_are_lower_bounds_of_the_result() -> None:
+    for n in range(60):
+        assert factorial_bits(n) <= math.factorial(n).bit_length()
+        for k in range(n + 1):
+            assert comb_bits(n, k) <= math.comb(n, k).bit_length(), (n, k)
+            assert perm_bits(n, k) <= math.perm(n, k).bit_length(), (n, k)
+
+
+def test_lcm_of_equal_large_values_is_not_refused() -> None:
+    big = 10**200
+    assert run(f"lcm({big}; {big}; {big})") == Num(F(big), True)
+
+
+# -- carried over from the Task 4 review ---------------------------------------------------------
+
+
+def test_lcm_of_large_coprime_values_is_refused_fast() -> None:
+    # Each argument is within the limits (max_exponent 10000, so the powers are nested); their
+    # lcm, the product, is not.
+    parts = ["(2 ^ 10000) ^ 12", "(3 ^ 10000) ^ 8", "(5 ^ 10000) ^ 6", "(7 ^ 10000) ^ 5"]
+    for part in parts:
+        assert run(part).exact
+    started = time.monotonic()
+    with pytest.raises(LimitExceeded):
+        run(f"lcm({'; '.join(parts)})")
+    assert time.monotonic() - started < budget(0.5)
+
+
+@pytest.mark.parametrize(
+    ("text", "value"),
+    [("root(-8; -3)", F(-1, 2)), ("mod(7.5; -2)", F(-1, 2)), ("mod(-7.5; 2)", F(1, 2)),
+     ("gcd(0; 0)", F(0))],
+)  # fmt: skip
+def test_w1_exact_edge_cases(text: str, value: F) -> None:
+    assert run(text) == Num(value, True)
+
+
+@pytest.mark.parametrize("text", ["root(0; -3)", "gcd(sqrt(2); 2)", "comb(sqrt(2) ^ 2; 1)"])
+def test_w1_edge_domain_errors(text: str) -> None:
+    with pytest.raises(MathError):
+        run(text)
+
+
+def test_root_of_zero_to_a_negative_degree_is_division_by_zero() -> None:
+    with pytest.raises(MathError, match="division by zero"):
+        run("root(0; -3)")
+
+
+# -- Task 5: 50-digit functions -------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("text", "value"),
+    [("sin(0)", F(0)), ("cos(0)", F(1)), ("tan(0)", F(0)), ("asin(0)", F(0)), ("acos(1)", F(0)),
+     ("atan(0)", F(0)), ("sinh(0)", F(0)), ("cosh(0)", F(1)), ("tanh(0)", F(0)),
+     ("log(1)", F(0)), ("log(8; 2)", F(3)), ("log(2; 8)", F(1, 3)), ("log(8; 4)", F(3, 2)),
+     ("log(1 / 8; 2)", F(-3)), ("log(0.001; 10)", F(-3)), ("log2(1024)", F(10)), ("log2(1)", F(0)),
+     ("log(1; 7)", F(0))],
+)  # fmt: skip
+def test_provably_rational_cases_are_exact(text: str, value: F) -> None:
+    assert run(text) == Num(value, True)
+
+
+def _fifty_of(got: Num) -> str:
+    ctx = decimal.Context(prec=50)  # the value already has at most 50 significant digits
+    quotient = ctx.divide(
+        decimal.Decimal(got.value.numerator), decimal.Decimal(got.value.denominator)
+    )
+    return format(quotient, ".49e")
+
+
+@pytest.mark.parametrize(
+    ("text", "fn", "at"),
+    [("sin(1)", "sin", "1"), ("cos(2.5)", "cos", "2.5"), ("tan(1)", "tan", "1"),
+     ("asin(0.5)", "asin", "0.5"), ("acos(0.5)", "acos", "0.5"), ("acos(-0.999)", "acos", "-0.999"),
+     ("atan(3)", "atan", "3"), ("sinh(1)", "sinh", "1"), ("cosh(1)", "cosh", "1"),
+     ("tanh(0.5)", "tanh", "0.5"), ("tanh(300)", "tanh", "300"), ("log(10)", "log", "10"),
+     ("log2(10)", "log2", "10"), ("sin(10 ^ 30)", "sin", "1e30"), ("cos(10 ^ -40)", "cos", "1e-40"),
+     ("sinh(10 ^ -30)", "sinh", "1e-30"), ("asin(1 - 10 ^ -40)", "asin", None),
+     ("log(5; 3)", "log", "5;3"), ("tan(-7.25)", "tan", "-7.25"), ("atan(-10 ^ 40)", "atan", "-1e40"),
+     ("acos(-1 + 10 ^ -40)", "acos", "-1+"), ("tanh(-0.001)", "tanh", "-0.001"),
+     ("cosh(-150.25)", "cosh", "-150.25"), ("asin(-0.25)", "asin", "-0.25")],
+)  # fmt: skip
+def test_fifty_digits_against_mpmath(text: str, fn: str, at: str | None) -> None:
+    import mpmath
+
+    got = run(text)
+    assert got.exact is False
+    with mpmath.workdps(200):
+        if at is None:
+            want = mpmath.asin(mpmath.mpf(1) - mpmath.mpf(10) ** -40)
+        elif at == "-1+":
+            want = mpmath.acos(mpmath.mpf(-1) + mpmath.mpf(10) ** -40)
+        elif fn == "log2":
+            want = mpmath.log(mpmath.mpf(at), 2)
+        elif ";" in at:
+            x, b = at.split(";")
+            want = mpmath.log(mpmath.mpf(x), mpmath.mpf(b))
+        else:
+            want = getattr(mpmath, fn)(mpmath.mpf(at))
+        text_want = mpmath.nstr(want, 70, strip_zeros=False)
+    assert _fifty_of(got) == format(decimal.Context(prec=50).create_decimal(text_want), ".49e")
+
+
+@pytest.mark.parametrize(
+    ("text", "fn"), [("sin(sqrt(2))", "sin"), ("cos(sqrt(2))", "cos"), ("tan(sqrt(2))", "tan"),
+                     ("atan(sqrt(2))", "atan"), ("sinh(sqrt(2))", "sinh")]
+)  # fmt: skip
+def test_functions_of_an_inexact_argument(text: str, fn: str) -> None:
+    import mpmath
+
+    got = run(text)
+    assert got.exact is False
+    with mpmath.workdps(200):
+        want = mpmath.nstr(getattr(mpmath, fn)(mpmath.sqrt(2)), 70, strip_zeros=False)
+    assert _fifty_of(got) == format(decimal.Context(prec=50).create_decimal(want), ".49e")
+
+
+def test_degrees() -> None:
+    got = run("sin(30°)")
+    assert got == Num(F(1, 2), False)  # 50 digits of 0.5, not provably exact
+    assert run("cos(60 deg)") == Num(F(1, 2), False)
+    assert run("180° / pi") == Num(F(1), False)
+
+
+@pytest.mark.parametrize(
+    "text", ["asin(2)", "acos(-1.5)", "log(0)", "log(-1; 2)", "log(8; 1)", "log(8; 0)",
+             "log(8; -2)", "log2(0)", "tan(pi / 2)", "tan(90°)", "log(-1)", "log2(-4)",
+             "asin(1 + 10 ^ -40)"],
+)  # fmt: skip
+def test_w1_real_domain_errors(text: str) -> None:
+    with pytest.raises(MathError):
+        run(text)
+
+
+def test_trig_argument_limit() -> None:
+    with pytest.raises(LimitExceeded):
+        run("sin(10 ^ 1001)")
+    assert run("sin(10 ^ 1000)").exact is False
+
+
+def test_exact_special_values_at_the_ends() -> None:
+    assert run("asin(1)").exact is False and run("acos(-1)").exact is False
+    assert run("acos(-1) - pi").value == 0
+
+
+def test_hyperbolic_size_limits() -> None:
+    with pytest.raises(LimitExceeded):
+        run("sinh(10 ^ 6)")
+    assert run("tanh(10 ^ 6)") == Num(F(1), False)
+    assert run("tanh(-10 ^ 6)") == Num(F(-1), False)
+
+
+def test_every_function_of_the_table_is_implemented() -> None:
+    for name in ("sin", "cos", "tan", "asin", "acos", "atan", "sinh", "cosh", "tanh", "log2"):
+        assert run(f"{name}(0.3)").exact is False
+    assert run("log(0.5; 3)").exact is False
+
+
+@pytest.mark.parametrize("prec", [3, 200])
+def test_new_functions_do_not_depend_on_the_thread_context(prec: int) -> None:
+    texts = ["sin(1)", "atan(3)", "sinh(0.05)", "asin(0.5)", "log(5; 3)", "tanh(2)"]
+    want = [run(text) for text in texts]
+    with decimal.localcontext() as ctx:
+        ctx.prec = prec
+        ctx.rounding = decimal.ROUND_DOWN
+        assert [run(text) for text in texts] == want
+
+
+def test_calculate_imports_neither_sympy_nor_mpmath() -> None:
+    import subprocess
+    import sys
+
+    code = (
+        "import sys\n"
+        "from behemath.run import execute\nfrom behemath.config import Settings\n"
+        "for e in ('1+1', 'sin(30°) + 5! + log(8; 2) + atan(1) + sinh(1)'):\n"
+        "    assert execute('calculate', {'expression': e}, Settings())[1] == 0\n"
+        "assert 'sympy' not in sys.modules and 'mpmath' not in sys.modules\n"
+    )
+    assert subprocess.run([sys.executable, "-c", code], check=False).returncode == 0
+
+
+def test_to_decimal_rounds_once() -> None:
+    from behemath.kernel.expr.evaluate import to_decimal
+
+    # cosh(150.25) to 80 digits; its denominator is 2 * 10^14: rounding the numerator to 50 digits
+    # first, then dividing, gave ...600 (two roundings); the value rounds to ...601
+    value = F(
+        decimal.Decimal(
+            "89477926252842282171898936066803939933774941359601411851773327447.562465010922145"
+        )
+    )
+    assert str(to_decimal(value)) == "8.9477926252842282171898936066803939933774941359601E+64"
+
+
+def test_no_name_of_the_table_falls_through() -> None:
+    from behemath.kernel.expr import evaluate as ev
+    from behemath.kernel.expr.functions import NAMES
+
+    handled = set(ev._Evaluator._EXACT) | set(ev._Evaluator._REAL)
+    plain = {"abs", "floor", "ceil", "min", "max", "round", "sqrt", "exp", "ln", "log10"}
+    assert NAMES - handled == plain
+
+
+# -- review round 1: trig arguments near a multiple of π/2, and inexact arguments --------------
+
+
+def _mp_pi(digits: int) -> str:
+    import mpmath
+
+    with mpmath.workdps(digits + 50):
+        return mpmath.nstr(mpmath.pi, digits, strip_zeros=False)
+
+
+def _mp_half_pi(digits: int) -> str:
+    import mpmath
+
+    with mpmath.workdps(digits + 50):
+        return mpmath.nstr(mpmath.pi / 2, digits, strip_zeros=False)
+
+
+def _pi_convergent(min_digits: int) -> tuple[int, int]:
+    """The first continued-fraction convergent h/k of π with k of at least `min_digits` digits."""
+    import mpmath
+
+    with mpmath.workdps(4 * min_digits + 100):
+        x = mpmath.pi
+        h0, h1, k0, k1 = 0, 1, 1, 0
+        while len(str(k1)) < min_digits:
+            a = int(mpmath.floor(x))
+            h0, h1, k0, k1 = h1, a * h1 + h0, k1, a * k1 + k0
+            x = 1 / (x - a)
+    return h1, k1
+
+
+_H, _K = _pi_convergent(151)
+
+
+@pytest.mark.parametrize(
+    ("text", "fn", "at"),
+    [(f"sin({_mp_pi(200)})", "sin", _mp_pi(200)), (f"cos({_mp_half_pi(200)})", "cos", _mp_half_pi(200)),
+     (f"tan({_mp_half_pi(200)})", "tan", _mp_half_pi(200)), (f"sin({_H} / {_K})", "sin", f"{_H}/{_K}"),
+     (f"cos({_H} / (2 * {_K}))", "cos", f"{_H}/{2 * _K}"), (f"tan(-{_mp_pi(150)})", "tan", "-" + _mp_pi(150))],
+    ids=["sin-pi200", "cos-halfpi200", "tan-halfpi200", "sin-convergent", "cos-convergent", "tan-pi150"],
+)  # fmt: skip
+def test_exact_arguments_near_a_multiple_of_half_pi(text: str, fn: str, at: str) -> None:
+    import mpmath
+
+    got = run(text)
+    assert got.exact is False
+    with mpmath.workdps(1500):
+        if "/" in at:
+            top, bottom = at.split("/")
+            x = mpmath.mpf(int(top)) / mpmath.mpf(int(bottom))
+        else:
+            x = mpmath.mpf(at)
+        want = mpmath.nstr(getattr(mpmath, fn)(x), 70, strip_zeros=False)
+    assert _fifty_of(got) == format(decimal.Context(prec=50).create_decimal(want), ".49e")
+
+
+def test_exact_argument_too_close_to_a_multiple_of_half_pi_is_refused() -> None:
+    # π to 3000 digits, written as two literals (a literal has at most 2000 digits)
+    text = _mp_pi(3000)
+    head, tail = text[:1500], text[1500:]
+    places = len(head) - 2 + len(tail)
+    wide = Limits(max_expression_chars=10_000)
+    started = time.monotonic()
+    with pytest.raises(LimitExceeded, match="too close to a multiple"):
+        run(f"sin({head} + {tail} / 10 ^ {places})", limits=wide)
+    assert time.monotonic() - started < budget(2)
+
+
+@pytest.mark.parametrize(
+    "text", ["sin(sqrt(2) * 10 ^ 40)", "sin(sqrt(2) * 10 ^ 60)", "cos(exp(1) * 10 ^ 45)", "sin(pi * 10 ^ 40)",
+             "tan(sqrt(2) * 10 ^ 30)"],
+)  # fmt: skip
+def test_inexact_arguments_known_to_too_few_digits_are_refused(text: str) -> None:
+    with pytest.raises(LimitExceeded, match="known to too few digits"):
+        run(text)
+
+
+@pytest.mark.parametrize(
+    "text", ["tan(pi / 2 + 10 ^ -40)", "tan(pi / 2 - 10 ^ -20)", "tan(3 * pi / 2)"]
+)
+def test_tan_too_close_to_a_pole_is_refused(text: str) -> None:
+    with pytest.raises(MathError) as caught:
+        run(text)
+    assert caught.value.hint is not None and "pole" in caught.value.hint
+
+
+@pytest.mark.parametrize(
+    ("text", "value"),
+    [("sin(pi)", F(0)), ("cos(pi / 2)", F(0)), ("sin(180°)", F(0)), ("cos(90°)", F(0)),
+     ("sin(pi / 6)", F(1, 2)), ("tan(pi / 4)", F(1)), ("cos(pi)", F(-1)), ("sin(-pi)", F(0))],
+)  # fmt: skip
+def test_inexact_arguments_show_only_the_supported_places(text: str, value: F) -> None:
+    assert run(text) == Num(value, False)
+
+
+def test_inexact_argument_with_fewer_places() -> None:
+    import mpmath
+
+    from behemath.kernel.expr.evaluate import square_root
+
+    got = run("sin(sqrt(2) * 10 ^ 20)")  # D = 58 places
+    assert got.exact is False
+    root = square_root(Num(F(2)), L).value  # the 80-digit value the evaluator multiplies
+    with mpmath.workdps(400):
+        same = mpmath.sin(mpmath.mpf(root.numerator) / root.denominator * mpmath.mpf(10) ** 20)
+        true = mpmath.sin(mpmath.sqrt(2) * mpmath.mpf(10) ** 20)
+        mine = mpmath.mpf(got.value.numerator) / got.value.denominator
+        assert abs(mine - true) < mpmath.mpf(10) ** -50
+        want = mpmath.nstr(same, 70, strip_zeros=False)
+    places = decimal.Decimal("1e-50")
+    ctx = decimal.Context(prec=100)
+    assert ctx.quantize(ctx.create_decimal(want), places) == ctx.quantize(
+        ctx.divide(decimal.Decimal(got.value.numerator), decimal.Decimal(got.value.denominator)),
+        places,
+    )
+
+
+# -- final review C2: tight size bounds, and a deadline inside the evaluator ----------------------
+
+_GRID_N = [*range(0, 40), 63, 64, 65, 100, 255, 256, 257, 1000, 1023, 1024, 2500, 4096, 6000]
+
+
+def _grid_k(n: int) -> list[int]:
+    picks = {0, 1, 2, 3, n // 100, n // 10, n // 3, n // 2 - 1, n // 2, n // 2 + 1, n - 3, n - 1, n}
+    return sorted(k for k in picks if 0 <= k <= n)
+
+
+def test_size_bounds_are_lower_bounds_and_tight_on_a_grid() -> None:
+    for n in _GRID_N:
+        true = math.factorial(n).bit_length()
+        assert factorial_bits(n) <= true, n
+        if true > 2000:
+            assert factorial_bits(n) * 100 >= true * 97, n
+        for k in _grid_k(n):
+            for bound, exact in ((comb_bits, math.comb), (perm_bits, math.perm)):
+                true = exact(n, k).bit_length()
+                got = bound(n, k)
+                assert got <= true, (bound.__name__, n, k, got, true)
+                if true > 2000:
+                    assert got * 100 >= true * 95, (bound.__name__, n, k, got, true)
+
+
+@pytest.mark.parametrize(
+    ("n", "k"),
+    [(2**70, 50), (2**70 + 12345, 2**70 + 12300), (10**30, 3000), (3 * 10**18, 5000),
+     (332_000, 166_000), (332_001, 166_000), (10**6, 20_000), (10**7, 13_000)],
+)  # fmt: skip
+def test_size_bounds_on_large_arguments(n: int, k: int) -> None:
+    true = math.comb(n, k).bit_length()
+    assert true * 95 <= comb_bits(n, k) * 100 <= true * 100, (comb_bits(n, k), true)
+    if k < 30_000:
+        true = math.perm(n, k).bit_length()
+        assert true * 95 <= perm_bits(n, k) * 100 <= true * 100, (perm_bits(n, k), true)
+
+
+def test_factorial_bound_on_a_large_argument() -> None:
+    true = math.factorial(25_000).bit_length()
+    assert true * 99 <= factorial_bits(25_000) * 100 <= true * 100
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["comb(660000; 330000)", "comb(400000; 200000)", "comb(350000; 175000)",
+     "comb(10 ^ 6; 10 ^ 5)", "perm(60000; 30000)", "perm(40000; 40000)", "27000!",
+     "perm(10 ^ 6; 20000)"],
+)  # fmt: skip
+def test_a_result_over_the_digit_limit_is_refused_before_it_is_computed(text: str) -> None:
+    started = time.monotonic()
+    with pytest.raises(LimitExceeded, match="too many digits"):
+        run(text)
+    assert time.monotonic() - started < budget(0.5)
+
+
+def test_results_that_fit_are_still_computed() -> None:
+    assert run("comb(40000; 20000)").value == math.comb(40000, 20000)
+    assert run("perm(3000; 2990)").value == math.perm(3000, 2990)
+    assert run("5000!").value == math.factorial(5000)
+
+
+class _Clock:
+    """`expired` for the evaluator: true from the `after`-th question on."""
+
+    def __init__(self, after: int) -> None:
+        self.after = after
+        self.asked = 0
+
+    def __call__(self) -> bool:
+        self.asked += 1
+        return self.asked > self.after
+
+
+def _timed(text: str, clock: _Clock) -> Num:
+    node = parse_expression(text, "en", L)
+    return evaluate(node, text, {}, L, "half_up", None, None, clock)
+
+
+@pytest.mark.parametrize("text", ["comb(5; 2)", "2 ^ 10", "1 + 2", "5!", "root(8; 3) - sqrt(4)"])
+def test_the_evaluator_stops_when_the_time_is_up(text: str) -> None:
+    with pytest.raises(LimitExceeded, match="did not finish in time") as caught:
+        _timed(text, _Clock(0))
+    assert caught.value.hint == (
+        "the limit is 10 s; simplify the input or raise BEHEMATH_TIME_LIMIT_S"
+    )
+
+
+def test_the_evaluator_asks_the_clock_at_every_call_and_operation() -> None:
+    clock = _Clock(10**9)
+    assert _timed("comb(5; 2) - comb(5; 2) + 2 ^ 3", clock) == Num(F(8), True)
+    assert clock.asked >= 5  # two calls, a power, two additive steps
+    with pytest.raises(LimitExceeded, match="did not finish in time"):
+        _timed("comb(5; 2) - comb(5; 2) + 2 ^ 3", _Clock(clock.asked - 1))
+
+
+def test_without_a_clock_nothing_changes() -> None:
+    assert run("comb(5; 2) - comb(5; 2) + 2 ^ 3") == Num(F(8), True)
+
+
+def test_sum_and_mean_of_huge_fractions_are_refused_at_the_first_oversized_partial_sum() -> None:
+    # 20 fractions with coprime 48,000-digit denominators: the sum has a million digits. It was
+    # computed in full before the size check (one long step no time limit could interrupt).
+    terms = "; ".join(f"1/((3^10000)^10+{i})" for i in range(1, 21))
+    for name in ("sum", "mean"):
+        started = time.monotonic()
+        with pytest.raises(LimitExceeded, match="too many digits"):
+            run(f"{name}({terms})")
+        assert time.monotonic() - started < budget(0.5)
+
+
+def test_sum_and_mean_ask_the_clock_between_terms() -> None:
+    clock = _Clock(10**9)
+    assert _timed("sum(1; 2; 3; 4)", clock) == Num(F(10), True)
+    assert clock.asked >= 4
+    assert _timed("mean(1; 2; 4)", _Clock(10**9)) == Num(F(7, 3), True)
+    clock = _Clock(10**9)
+    assert _timed("lcm(4; 6; 10)", clock) == Num(F(60), True)
+    assert clock.asked >= 3

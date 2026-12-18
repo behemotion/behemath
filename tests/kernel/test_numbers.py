@@ -59,7 +59,7 @@ def test_parse_number(text: str, locale: str, value: F) -> None:
     [
         ("", "en"),
         ("abc", "en"),
-        ("1e5", "en"),
+        ("1e", "en"),  # e-notation needs exponent digits (1e5 is read since 0.1.4)
         ("1,5", "en"),  # not three digits after an en comma
         ("1,38", "en"),
         ("1,3855", "en"),

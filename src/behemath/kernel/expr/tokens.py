@@ -8,7 +8,7 @@ from enum import Enum
 from fractions import Fraction
 
 from behemath.kernel.errors import InvalidInput
-from behemath.kernel.numbers import SPACES, Locale, scan_number, scan_suffix
+from behemath.kernel.numbers import SPACES, Locale, scan_exponent, scan_number, scan_suffix
 
 
 class Kind(Enum):
@@ -19,6 +19,8 @@ class Kind(Enum):
     RPAREN = "RPAREN"
     SEP = "SEP"
     EQ = "EQ"
+    BANG = "BANG"
+    DEG = "DEG"
     END = "END"
 
 
@@ -50,12 +52,28 @@ _OPERAND_ENDS = (Kind.NUM, Kind.RPAREN, Kind.NAME)
 
 def _unexpected(text: str, pos: int) -> InvalidInput:
     ch = text[pos]
-    hint = (
-        "write 0.5, not .5"
-        if ch == "."
-        else "allowed: numbers, names, + - * / ^ ( ) and ; between function arguments"
-    )
+    if ch == ".":
+        hint = "write 0.5, not .5"
+    elif ch == "°":
+        hint = "`°` goes directly after a number: `30°`"
+    else:
+        hint = "allowed: numbers, names, + - * / ^ ! ( ) and ; between function arguments"
     return InvalidInput(f"unexpected character {ch!r} at position {pos + 1}", hint=hint)
+
+
+def _degree_end(text: str, pos: int, declared: Collection[str], symbolic: bool) -> int | None:
+    """The end of a degree mark directly after a number (`°`, or the word `deg` outside the
+    symbolic verbs), under the scale-word rule: one optional space before it, no letter after
+    the word, and a declared name `deg` wins."""
+    start = pos + 1 if pos < len(text) and text[pos] in SPACES else pos
+    if text[start : start + 1] == "°":
+        return start + 1
+    if symbolic or "deg" in declared or text[start : start + 3] != "deg":
+        return None
+    stop = start + 3
+    if stop < len(text) and (_is_name_start(text[stop]) or text[stop] in _DIGITS):
+        return None
+    return stop
 
 
 def _is_name_start(ch: str) -> bool:
@@ -96,10 +114,18 @@ def tokenize(
         previous = tokens[-1].kind if tokens else None
         if ch in _DIGITS:
             value, end = scan_number(text, pos, locale, in_call=any(calls))
+            found = scan_exponent(text, end, declared)
+            if found is not None:
+                value *= Fraction(10) ** found[0]
+                end = found[1]
             if not symbolic:
                 multiplier, end = scan_suffix(text, end, declared)
                 value *= multiplier
             tokens.append(Token(Kind.NUM, text[pos:end], pos, end, value))
+            degree = _degree_end(text, end, declared, symbolic)
+            if degree is not None:
+                tokens.append(Token(Kind.DEG, text[end:degree], end, degree))
+                end = degree
             pos = end
         elif (
             not symbolic
@@ -139,6 +165,9 @@ def tokenize(
             pos += 1
         elif ch == "=":
             tokens.append(Token(Kind.EQ, ch, pos, pos + 1))
+            pos += 1
+        elif ch == "!":
+            tokens.append(Token(Kind.BANG, ch, pos, pos + 1))
             pos += 1
         else:
             raise _unexpected(text, pos)

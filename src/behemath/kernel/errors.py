@@ -28,3 +28,11 @@ class MathError(BehemathError):
 class LimitExceeded(BehemathError):
     code = "limit_exceeded"
     exit_code = 13
+
+
+def out_of_time(time_limit_s: float) -> LimitExceeded:
+    """The error of a calculation stopped at the call's time limit."""
+    return LimitExceeded(
+        "the calculation did not finish in time",
+        hint=f"the limit is {time_limit_s:g} s; simplify the input or raise BEHEMATH_TIME_LIMIT_S",
+    )

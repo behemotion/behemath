@@ -3,6 +3,80 @@
 Each release's section is its GitHub Release's notes. The design is
 `docs/specs/2026-12-14-behemath-design.md`.
 
+## 0.1.4 — 2026-12-18
+
+Wave 1 of the expansion (`docs/specs/2026-12-18-behemath-expansion.md`): one function table,
+more functions, and a formula sheet. Install as for 0.1.0 with `v0.1.4` and
+`behemath-0.1.4-py3-none-any.whl`.
+
+- `calculate`, the seven symbolic verbs and `verify` with `vars` now read the same 32
+  functions (not `round` in the symbolic verbs, and `gcd`/`lcm` take numbers only there);
+  `check`, the text reading of `verify` and `calculate-units` do not. New to `calculate`:
+  `trunc`, `sign`, `log` (natural, or `log(x; b)` for base `b`), `log2`, `root(x; n)`, `sin`,
+  `cos`, `tan`, `asin`, `acos`, `atan`, `sinh`, `cosh`, `tanh`, `factorial`, `gcd`, `lcm`,
+  `comb`, `perm`, `mod`, `sum`, `mean`, next to the ten it had. The trigonometric functions
+  used to work in `simplify` and not in `calculate`. New to the symbolic verbs: `sum`, `mean`,
+  `sign`, `trunc`, `mod`, `root`, `log2`, `gcd`, `lcm`, `factorial`, `comb`, `perm`, `n!` and
+  `°`. In the symbolic verbs `30 deg` is read as `30*deg`; `30°` is 30 degrees. `perm(n; k)`
+  with a symbolic `n` is refused above k = 100, `comb(n; k)` above k = 1000.
+- `n!` is the factorial. `30°` is 30 degrees in radians; `calculate` and `verify` also read
+  the word, `30 deg`.
+- e-notation is a number: `1e3`, `2.5E-4`, in expressions, number arguments, `vars` and table
+  cells. The exponent is at most 1000 either way: `1e1001` and `1e-1001` are refused
+  ("exponent is too large"). The quantities in a `calculate-units` expression (`1e3 m`) and
+  the `factors` of `convert` (`"8.5e-1 t/m3"`) do not read it yet.
+- **Changed result in the table verbs:** a cell such as `"1e5"`, which 0.1.3 skipped as text
+  ("not a number"), is now counted as a number, so a total can change: the cells `"1e5"` and
+  `"2"` summed to 2 and now sum to 100002. A cell in e-notation beyond what a cell may hold
+  (`"1e1000"`, or an exponent over 1000) is still skipped as "not a number".
+- In `calculate`, trigonometric, logarithmic and exponential results carry 50 digits and are
+  marked `exact: false`, except where the value is provably rational (`sin(0)`, `log(8; 2)`).
+  An exact trigonometric argument is right to 50 digits (up to 10^1000). An inexact one
+  (`pi`, `sqrt(2)`, `30°`) gives a result rounded to the decimal places the argument supports,
+  and is refused when fewer than 50 are supported: `sin(pi)` is `≈ 0`, `sin(30°)` is `≈ 0.5`,
+  `tan(90°)` is an error, `sin(sqrt(2) * 10^40)` is refused.
+- `calculate` takes `define`: named formulas that may use each other, in any order. The
+  result has `values` (one per name) and one trace; values pass between formulas unrounded.
+  With no `expression` there is no `value`. It comes through `--input` on the CLI.
+- **Changed reading in the symbolic verbs:** a number glued to `e` or `E` and an exponent with
+  an optional sign is now a number: `1e3` (was `1*e3`), `1e+3` (was `e + 3`), `2e-3` (was
+  `2*e - 3`), `2E-3` (was `2*E - 3`). `2e-3x` keeps its old reading (2·e − 3x) because a letter follows the
+  digits; `2e-3 x` and `2e-3*x` are 0.002·x; `2e - 3` with spaces is unchanged. A symbol
+  declared in `for`, `by` or `values` with that spelling wins, also inside `integrate` bounds.
+  In the symbolic verbs `1e1001` used to be the symbol `e1001` (times 1) and is now refused
+  ("exponent is too large").
+- **Changed reading with `vars`:** a name given in `vars` (and a name in `define`) wins over
+  a scale word in the capitalisation it was given in. `calculate` of `2 K + K` with
+  `vars {"K": 3}` was 2003 in 0.1.3 (`2 K` read as 2 thousand, a silent wrong answer) and is
+  now refused ("an operator is missing between `2` and `K`"; write `2 * K`), as `2 k` with
+  `vars {"k": 3}` always was. The same holds for `Млн`, `MLN`, `Thousand` and the other
+  scale words. Without such a name, `2 K` is still 2000.
+- **Changed result:** before 0.1.4 the 50-digit value of an inexact result was rounded twice,
+  which could make its last (50th) digit wrong. The 50-digit value is now rounded once, so
+  results can differ in the last digit from 0.1.3. A value shown at fewer places is still
+  rounded from the 50-digit value, so at `places` 48–49 its last shown digit can be off by
+  one (`tan(-883/263)` at `places` 49).
+- `calculate` and `verify` with `vars` now stop at the time limit (`BEHEMATH_TIME_LIMIT_S`,
+  10 s): a calculation that runs longer returns `limit_exceeded` ("the calculation did not
+  finish in time"; for `define`, with the name of the definition it stopped in) where 0.1.3
+  ran to the end. A `factorial`, `comb` or `perm` over the digit limit is refused before it
+  is computed. In `sum` and `mean` every partial sum obeys the digit limit, as in `a + b + c`.
+- `solve` with the unknown inside `factorial`, `comb` or `perm` returns only whole,
+  non-negative solutions (with a note) and refuses when the answer is not a finite list of
+  explicit solutions; the other symbolic verbs use the continuous extension.
+- Calls that were refused for an unknown function now succeed. `check` and the text reading of
+  `verify` keep their ten function names and read prose as before. `verify` with `vars` now
+  reads the new grammar (`sin`, `log(x; b)`, `!`, `°`, `deg`, `1e3`). Without `vars`, an
+  expression the text reading does not take as a calculation falls to the `calculate`
+  grammar, as before, and three forms 0.1.3 refused there are now read: a bare e-notation
+  number (`verify --expression 1e3 --claimed 120` is `right: false`, correct 1000), a bare
+  angle (`30°` and `30 deg` are 0.523599) and `sin(30 deg)` (0.5). What the text reading does
+  take is unchanged: `5!` is 120, `30° + 1` is 31 and `2 * 30°` is 60, as in 0.1.3, and
+  `sin(0)`, `sin(30°)` and `gcd(12; 18)` are still refused as unknown functions there.
+- `calculate`'s MCP input schema no longer lists `expression` as required (`expression` or
+  `define` is needed; the field descriptions say so). `deg` as a word is read by `calculate`
+  and `verify`, not by the symbolic verbs. `health` has a seventh self-test row, `5! + log(8; 2) + sin(0)`.
+
 ## 0.1.3 — 2026-12-18
 
 A fix for Typer 0.29.5, plus the Azerbaijani locale of 0.1.2 (below), which was tagged but

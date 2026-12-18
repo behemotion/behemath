@@ -1,0 +1,539 @@
+{
+ "1e3 + 1 = 1001": {
+  "code": 0,
+  "doc": {
+   "calculations": [
+    {
+     "correct": "1001",
+     "end": 14,
+     "exact": true,
+     "expression": "1e3 + 1",
+     "formatted": "1,001",
+     "reading": "plain",
+     "result_end": 14,
+     "result_start": 10,
+     "right": true,
+     "shape": "equals",
+     "start": 0,
+     "tolerance": "0.5",
+     "value": "1001",
+     "written": "1001"
+    }
+   ],
+   "count": 1,
+   "ok": true,
+   "unchecked": [],
+   "wrong": 0
+  }
+ },
+ "2.5E-3 × 2 = 0.005": {
+  "code": 0,
+  "doc": {
+   "calculations": [
+    {
+     "correct": "0.005",
+     "end": 18,
+     "exact": true,
+     "expression": "2.5E-3 × 2",
+     "formatted": "0.005",
+     "reading": "plain",
+     "result_end": 18,
+     "result_start": 13,
+     "right": true,
+     "shape": "equals",
+     "start": 0,
+     "tolerance": "0.0005",
+     "value": "0.005",
+     "written": "0.005"
+    }
+   ],
+   "count": 1,
+   "ok": true,
+   "unchecked": [],
+   "wrong": 0
+  }
+ },
+ "3! + 1 = 8": {
+  "code": 10,
+  "doc": {
+   "calculations": [
+    {
+     "correct": "7",
+     "correction": "3! + 1 = 7, not 8.",
+     "end": 10,
+     "exact": true,
+     "expression": "3! + 1",
+     "formatted": "7",
+     "reading": "plain",
+     "result_end": 10,
+     "result_start": 9,
+     "right": false,
+     "shape": "equals",
+     "start": 0,
+     "suggested": "7",
+     "tolerance": "0.5",
+     "value": "8",
+     "written": "8"
+    }
+   ],
+   "count": 1,
+   "ok": true,
+   "unchecked": [],
+   "wrong": 1
+  }
+ },
+ "30 deg + 15 = 45": {
+  "code": 0,
+  "doc": {
+   "calculations": [
+    {
+     "correct": "45",
+     "end": 16,
+     "exact": true,
+     "expression": "30 + 15",
+     "formatted": "45",
+     "reading": "plain",
+     "result_end": 16,
+     "result_start": 14,
+     "right": true,
+     "shape": "equals",
+     "start": 0,
+     "tolerance": "0.5",
+     "value": "45",
+     "written": "45"
+    }
+   ],
+   "count": 1,
+   "ok": true,
+   "unchecked": [],
+   "wrong": 0
+  }
+ },
+ "430 thousand (620 × 24 × 30)": {
+  "code": 10,
+  "doc": {
+   "calculations": [
+    {
+     "correct": "446400",
+     "correction": "620 × 24 × 30 = 446.4 thousand, not 430 thousand; write 446 thousand.",
+     "end": 28,
+     "exact": true,
+     "expression": "620 × 24 × 30",
+     "formatted": "446,400",
+     "reading": "units",
+     "result_end": 12,
+     "result_start": 0,
+     "right": false,
+     "shape": "parenthesized",
+     "start": 0,
+     "suggested": "446 thousand",
+     "tolerance": "500",
+     "value": "430000",
+     "written": "430 thousand"
+    }
+   ],
+   "count": 1,
+   "ok": true,
+   "unchecked": [],
+   "wrong": 1
+  }
+ },
+ "5! = 120": {
+  "code": 0,
+  "doc": {
+   "calculations": [
+    {
+     "correct": "120",
+     "end": 8,
+     "exact": true,
+     "expression": "5!",
+     "formatted": "120",
+     "reading": "plain",
+     "result_end": 8,
+     "result_start": 5,
+     "right": true,
+     "shape": "equals",
+     "start": 0,
+     "tolerance": "0.5",
+     "value": "120",
+     "written": "120"
+    }
+   ],
+   "count": 1,
+   "ok": true,
+   "unchecked": [],
+   "wrong": 0
+  }
+ },
+ "Total sum (120 + 30) = 150": {
+  "code": 0,
+  "doc": {
+   "calculations": [
+    {
+     "correct": "150",
+     "end": 26,
+     "exact": true,
+     "expression": "(120 + 30)",
+     "formatted": "150",
+     "reading": "plain",
+     "result_end": 26,
+     "result_start": 23,
+     "right": true,
+     "shape": "equals",
+     "start": 10,
+     "tolerance": "0.5",
+     "value": "150",
+     "written": "150"
+    }
+   ],
+   "count": 1,
+   "ok": true,
+   "unchecked": [],
+   "wrong": 0
+  }
+ },
+ "an angle of 30° and 20 + 10 = 40": {
+  "code": 10,
+  "doc": {
+   "calculations": [
+    {
+     "correct": "30",
+     "correction": "20 + 10 = 30, not 40.",
+     "end": 32,
+     "exact": true,
+     "expression": "20 + 10",
+     "formatted": "30",
+     "reading": "plain",
+     "result_end": 32,
+     "result_start": 30,
+     "right": false,
+     "shape": "equals",
+     "start": 20,
+     "suggested": "30",
+     "tolerance": "0.5",
+     "value": "40",
+     "written": "40"
+    }
+   ],
+   "count": 1,
+   "ok": true,
+   "unchecked": [],
+   "wrong": 1
+  }
+ },
+ "gcd(12; 18) = 6": {
+  "code": 0,
+  "doc": {
+   "calculations": [],
+   "count": 0,
+   "ok": true,
+   "unchecked": [
+    {
+     "end": 15,
+     "hint": "use one of: abs, ceil, exp, floor, ln, log10, max, min, round, sqrt",
+     "message": "`gcd(` is not a function behemath knows",
+     "shape": "equals",
+     "start": 0,
+     "text": "gcd(12; 18) = 6"
+    }
+   ],
+   "wrong": 0
+  }
+ },
+ "ln(1) + 2 = 3": {
+  "code": 10,
+  "doc": {
+   "calculations": [
+    {
+     "correct": "2",
+     "correction": "ln(1) + 2 = 2, not 3.",
+     "end": 13,
+     "exact": true,
+     "expression": "ln(1) + 2",
+     "formatted": "2",
+     "reading": "plain",
+     "result_end": 13,
+     "result_start": 12,
+     "right": false,
+     "shape": "equals",
+     "start": 0,
+     "suggested": "2",
+     "tolerance": "0.5",
+     "value": "3",
+     "written": "3"
+    }
+   ],
+   "count": 1,
+   "ok": true,
+   "unchecked": [],
+   "wrong": 1
+  }
+ },
+ "log(8; 2) = 3": {
+  "code": 0,
+  "doc": {
+   "calculations": [],
+   "count": 0,
+   "ok": true,
+   "unchecked": [
+    {
+     "end": 13,
+     "hint": "use one of: abs, ceil, exp, floor, ln, log10, max, min, round, sqrt",
+     "message": "`log(` is not a function behemath knows",
+     "shape": "equals",
+     "start": 0,
+     "text": "log(8; 2) = 3"
+    }
+   ],
+   "wrong": 0
+  }
+ },
+ "max(3; 5) = 6": {
+  "code": 10,
+  "doc": {
+   "calculations": [
+    {
+     "correct": "5",
+     "correction": "max(3; 5) = 5, not 6.",
+     "end": 13,
+     "exact": true,
+     "expression": "max(3; 5)",
+     "formatted": "5",
+     "reading": "plain",
+     "result_end": 13,
+     "result_start": 12,
+     "right": false,
+     "shape": "equals",
+     "start": 0,
+     "suggested": "5",
+     "tolerance": "0.5",
+     "value": "6",
+     "written": "6"
+    }
+   ],
+   "count": 1,
+   "ok": true,
+   "unchecked": [],
+   "wrong": 1
+  }
+ },
+ "mean (10 + 20) / 2 = 15": {
+  "code": 0,
+  "doc": {
+   "calculations": [
+    {
+     "correct": "15",
+     "end": 23,
+     "exact": true,
+     "expression": "(10 + 20) / 2",
+     "formatted": "15",
+     "reading": "plain",
+     "result_end": 23,
+     "result_start": 21,
+     "right": true,
+     "shape": "equals",
+     "start": 5,
+     "tolerance": "0.5",
+     "value": "15",
+     "written": "15"
+    }
+   ],
+   "count": 1,
+   "ok": true,
+   "unchecked": [],
+   "wrong": 0
+  }
+ },
+ "mod (7 + 3) = 10": {
+  "code": 0,
+  "doc": {
+   "calculations": [
+    {
+     "correct": "10",
+     "end": 16,
+     "exact": true,
+     "expression": "(7 + 3)",
+     "formatted": "10",
+     "reading": "plain",
+     "result_end": 16,
+     "result_start": 14,
+     "right": true,
+     "shape": "equals",
+     "start": 4,
+     "tolerance": "0.5",
+     "value": "10",
+     "written": "10"
+    }
+   ],
+   "count": 1,
+   "ok": true,
+   "unchecked": [],
+   "wrong": 0
+  }
+ },
+ "root(27; 3) = 3": {
+  "code": 0,
+  "doc": {
+   "calculations": [],
+   "count": 0,
+   "ok": true,
+   "unchecked": [
+    {
+     "end": 15,
+     "hint": "use one of: abs, ceil, exp, floor, ln, log10, max, min, round, sqrt",
+     "message": "`root(` is not a function behemath knows",
+     "shape": "equals",
+     "start": 0,
+     "text": "root(27; 3) = 3"
+    }
+   ],
+   "wrong": 0
+  }
+ },
+ "sin(30) + 1 = 2": {
+  "code": 0,
+  "doc": {
+   "calculations": [],
+   "count": 0,
+   "ok": true,
+   "unchecked": [
+    {
+     "end": 15,
+     "hint": "use one of: abs, ceil, exp, floor, ln, log10, max, min, round, sqrt",
+     "message": "`sin(` is not a function behemath knows",
+     "shape": "equals",
+     "start": 0,
+     "text": "sin(30) + 1 = 2"
+    }
+   ],
+   "wrong": 0
+  }
+ },
+ "sqrt(16) = 4": {
+  "code": 0,
+  "doc": {
+   "calculations": [
+    {
+     "correct": "4",
+     "end": 12,
+     "exact": true,
+     "expression": "sqrt(16)",
+     "formatted": "4",
+     "reading": "plain",
+     "result_end": 12,
+     "result_start": 11,
+     "right": true,
+     "shape": "equals",
+     "start": 0,
+     "tolerance": "0.5",
+     "value": "4",
+     "written": "4"
+    }
+   ],
+   "count": 1,
+   "ok": true,
+   "unchecked": [],
+   "wrong": 0
+  }
+ },
+ "sum (120 + 30)": {
+  "code": 0,
+  "doc": {
+   "calculations": [],
+   "count": 0,
+   "ok": true,
+   "unchecked": [],
+   "wrong": 0
+  }
+ },
+ "verify:1e3 + 1": {
+  "code": 0,
+  "doc": {
+   "claimed": "1001",
+   "correct": "1001",
+   "exact": true,
+   "expression": "1e3 + 1",
+   "formatted": "1,001",
+   "ok": true,
+   "reading": "plain",
+   "right": true,
+   "tolerance": "0.5",
+   "written": "1001"
+  }
+ },
+ "verify:5!": {
+  "code": 0,
+  "doc": {
+   "claimed": "120",
+   "correct": "120",
+   "exact": true,
+   "expression": "5!",
+   "formatted": "120",
+   "ok": true,
+   "reading": "plain",
+   "right": true,
+   "tolerance": "0.5",
+   "written": "120"
+  }
+ },
+ "verify:an angle of 30° and 20 + 10": {
+  "code": 10,
+  "doc": {
+   "claimed": "40",
+   "correct": "30",
+   "exact": true,
+   "expression": "an angle of 30° and 20 + 10",
+   "formatted": "30",
+   "ok": true,
+   "reading": "plain",
+   "right": false,
+   "suggested": "30",
+   "tolerance": "0.5",
+   "written": "40"
+  }
+ },
+ "verify:sum (120 + 30)": {
+  "code": 0,
+  "doc": {
+   "claimed": "150",
+   "correct": "150",
+   "exact": true,
+   "expression": "sum (120 + 30)",
+   "formatted": "150",
+   "ok": true,
+   "reading": "plain",
+   "right": true,
+   "tolerance": "0.5",
+   "written": "150"
+  }
+ },
+ "факториал 5! равен 120, а 2 + 2 = 5": {
+  "code": 10,
+  "doc": {
+   "calculations": [
+    {
+     "correct": "4",
+     "correction": "2 + 2 = 4, not 5.",
+     "end": 35,
+     "exact": true,
+     "expression": "2 + 2",
+     "formatted": "4",
+     "reading": "plain",
+     "result_end": 35,
+     "result_start": 34,
+     "right": false,
+     "shape": "equals",
+     "start": 26,
+     "suggested": "4",
+     "tolerance": "0.5",
+     "value": "5",
+     "written": "5"
+    }
+   ],
+   "count": 1,
+   "ok": true,
+   "unchecked": [],
+   "wrong": 1
+  }
+ }
+}

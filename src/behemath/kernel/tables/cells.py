@@ -235,10 +235,20 @@ def _check_text(text: str) -> None:
         raise _too_large()
 
 
+def _has_exponent(text: str, locale: Locale) -> bool:
+    """A string `parse_number` reads is in e-notation when it is not a number without it."""
+    try:
+        parse_number(text, locale, exponent=False)
+    except (InvalidInput, ValueError):
+        return True
+    return False
+
+
 def read_number(raw: object, locale: Locale, limits: Limits) -> Fraction | str:
     """A numeric cell as a `Fraction`, or the reason it is skipped.
 
-    A cell beyond 1000 digits or 10^±1000 is refused for the whole call, not skipped.
+    A cell beyond 1000 digits or 10^±1000 is refused for the whole call, not skipped; a string
+    in e-notation (`"1e1000"`) beyond that range is skipped as "not a number".
     """
     if raw is MISSING:
         return "missing"
@@ -271,6 +281,14 @@ def read_number(raw: object, locale: Locale, limits: Limits) -> Fraction | str:
             return "ambiguous" if exc.message == "ambiguous comma" else "not a number"
         except ValueError:
             return "not a number"
+        if _has_exponent(raw, locale):
+            # before 0.1.4 a cell in e-notation was text and was skipped; one beyond what a
+            # cell holds still is, and never fails the table
+            try:
+                _check_cell(value)
+                check_size(value, limits)
+            except LimitExceeded:
+                return "not a number"
     else:
         return "not a number"
     _check_cell(value)

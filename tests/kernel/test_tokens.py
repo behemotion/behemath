@@ -102,7 +102,7 @@ def test_positions() -> None:
     assert [(t.pos, t.end) for t in tokens[:-1]] == [(0, 2), (3, 4), (5, 8)]
 
 
-@pytest.mark.parametrize("text", ["2 $ 3", "2 # 3", ".5 + 1", "a ! b", "2 & 3"])
+@pytest.mark.parametrize("text", ["2 $ 3", "2 # 3", ".5 + 1", "a ~ b", "2 & 3"])
 def test_unexpected_character(text: str) -> None:
     with pytest.raises(InvalidInput, match="unexpected character") as caught:
         tokenize(text, "en")

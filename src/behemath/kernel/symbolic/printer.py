@@ -18,6 +18,7 @@ _WRITABLE = frozenset(
         "Symbol", "Pi", "Exp1", "ImaginaryUnit", "Infinity", "NegativeInfinity",
         "Abs", "Min", "Max", "floor", "ceiling", "log", "exp",
         "sin", "cos", "tan", "asin", "acos", "atan", "sinh", "cosh", "tanh",
+        "factorial", "binomial", "Mod", "sign", "FallingFactorial",
     }
 )  # fmt: skip
 
@@ -55,6 +56,21 @@ class _Printer(StrPrinter):  # type: ignore[misc]
 
     def _print_ceiling(self, expr: Any) -> str:
         return f"ceil({self._print(expr.args[0])})"
+
+    def _print_factorial(self, expr: Any) -> str:
+        return f"factorial({self._print(expr.args[0])})"
+
+    def _print_binomial(self, expr: Any) -> str:
+        return f"comb({self._print(expr.args[0])}, {self._print(expr.args[1])})"
+
+    def _print_FallingFactorial(self, expr: Any) -> str:
+        return f"perm({self._print(expr.args[0])}, {self._print(expr.args[1])})"
+
+    def _print_Mod(self, expr: Any) -> str:
+        return f"mod({self._print(expr.args[0])}, {self._print(expr.args[1])})"
+
+    def _print_sign(self, expr: Any) -> str:
+        return f"sign({self._print(expr.args[0])})"
 
 
 def text(expr: Any) -> str:

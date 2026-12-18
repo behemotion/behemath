@@ -32,6 +32,13 @@ def _arithmetic(call: Call) -> bool:
     return canonical(evaluate(tree, text, {}, limits).value) == "446400"
 
 
+def _functions(call: Call) -> bool:
+    text = "5! + log(8; 2) + sin(0)"
+    limits = call.settings.limits
+    result = evaluate(parse_expression(text, "en", limits), text, {}, limits)
+    return canonical(result.value) == "123" and result.exact
+
+
 def _tables(call: Call) -> bool:
     rows = [{"v": "1.5"}, {"v": "2.25"}]
     table = aggregate(rows, {"v": "sum"}, None, "en", call.settings.limits, None)
@@ -110,6 +117,7 @@ SELFTEST: tuple[tuple[str, str, Callable[[Call], bool]], ...] = (
     ("D1", "x^2 - 5x + 6 = 0", _symbolic),
     ("D2", "irr of -100, 110", _finance),
     ("D3", "1 bbl in l", _units),
+    ("A", "5! + log(8; 2) + sin(0)", _functions),
 )
 
 

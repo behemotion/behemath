@@ -18,7 +18,14 @@ def test_health() -> None:
         {"area": "D1", "case": "x^2 - 5x + 6 = 0", "ok": True},
         {"area": "D2", "case": "irr of -100, 110", "ok": True},
         {"area": "D3", "case": "1 bbl in l", "ok": True},
+        {"area": "A", "case": "5! + log(8; 2) + sin(0)", "ok": True},
     ]
+
+
+def test_selftest_covers_the_w1_grammar() -> None:
+    from behemath.operations.health import SELFTEST
+
+    assert ("A", "5! + log(8; 2) + sin(0)") in [(area, case) for area, case, _ in SELFTEST]
 
 
 def test_health_does_not_import_sympy() -> None:

@@ -7,7 +7,6 @@ Every recursive cycle passes through `_unary`, which counts depth.
 
 from __future__ import annotations
 
-import re
 from collections.abc import Collection
 from fractions import Fraction
 
@@ -15,10 +14,9 @@ from behemath.kernel.errors import InvalidInput, LimitExceeded
 from behemath.kernel.expr.tokens import Kind, Token, tokenize
 from behemath.kernel.expr.tree import Binary, Call, Equation, Name, Node, Number, Unary
 from behemath.kernel.limits import Limits
-from behemath.kernel.numbers import Locale, canonical
+from behemath.kernel.numbers import Locale
 
 _OPERAND_STARTS = (Kind.NUM, Kind.NAME, Kind.LPAREN)
-_E_NAME = re.compile(r"[eE][0-9]*")
 
 
 def _error(message: str, hint: str, token: Token) -> InvalidInput:
@@ -62,9 +60,6 @@ class _Parser:
         token = self.current
         before = self.tokens[self.i - 1]
         if token.kind in _OPERAND_STARTS:
-            notation = self.e_notation(before, token)
-            if notation is not None:
-                return _error(f"`{notation[0]}` is e-notation", notation[1], before)
             return _error(
                 f"an operator is missing between `{before.text}` and `{token.text}`",
                 f"write `{before.text} * {token.text}` to multiply",
@@ -80,40 +75,13 @@ class _Parser:
             )
         if token.kind is Kind.EQ:
             return _error("unexpected `=`", "pass one expression, not an equation", token)
+        if token.kind is Kind.BANG:
+            return _error("unexpected `!`", "`!` goes after a number, a name or `)`", token)
+        if token.kind is Kind.DEG:
+            return _error(
+                f"unexpected `{token.text.strip()}`", "`°` goes directly after a number", token
+            )
         return _error("unexpected end of expression", "check the expression", token)
-
-    def e_notation(self, number: Token, name: Token) -> tuple[str, str] | None:
-        """`1e3`, `2.5E-3`: the written text and a hint with the plain forms, or None."""
-        if (
-            number.kind is not Kind.NUM
-            or number.value is None
-            or name.kind is not Kind.NAME
-            or name.pos != number.end
-            or _E_NAME.fullmatch(name.text) is None
-        ):
-            return None
-        digits, end = name.text[1:], name.end
-        if not digits:
-            if self.i + 2 >= len(self.tokens):
-                return None
-            sign, after = self.tokens[self.i + 1], self.tokens[self.i + 2]
-            if not (
-                sign.kind is Kind.OP
-                and sign.text in "+-"
-                and after.kind is Kind.NUM
-                and sign.pos == name.end
-                and after.pos == sign.end
-                and after.text.isdigit()
-            ):
-                return None
-            digits, end = ("-" if sign.text == "-" else "") + after.text, after.end
-        exponent = int(digits)
-        power = f"10^{exponent}" if exponent >= 0 else f"10^({exponent})"
-        written = self.text[number.pos : end]
-        if abs(exponent) <= 50:
-            plain = canonical(number.value * Fraction(10) ** exponent)
-            return written, f"write {plain} or {number.text}*{power}"
-        return written, f"write {number.text}*{power}"
 
     def expression(self, depth: int) -> Node:
         """sum of products; one loop handles both precedence levels."""
@@ -184,22 +152,49 @@ class _Parser:
             f"an operand is missing before `{token.text}`", "write a number, a name or `(`", token
         )
 
+    def postfix(self, node: Node, start: int) -> Node:
+        """`!` after an operand that starts at `start` (its first token: a parenthesis is not
+        in the node's span); a second `!` in a row is refused (not the double factorial)."""
+        seen = False
+        while self.current.kind is Kind.BANG:
+            bang = self.advance()
+            if seen:
+                inner = self.text[start : bang.pos].rstrip()
+                raise _error(
+                    "`!!` is not read", f"write `({inner})!` for a factorial of a factorial", bang
+                )
+            node = Call("factorial", (node,), start, bang.end)
+            seen = True
+        return node
+
     def atom(self, depth: int) -> Node:
         token = self.current
         if token.kind is Kind.NUM:
             self.advance()
             assert token.value is not None
-            return Number(token.value, token.pos, token.end)
+            number: Node = Number(token.value, token.pos, token.end)
+            if self.current.kind is Kind.DEG:
+                mark = self.advance()
+                ratio = Binary(
+                    "/",
+                    Name("pi", mark.pos, mark.end),
+                    Number(Fraction(180), mark.pos, mark.end),
+                    mark.pos,
+                    mark.end,
+                )
+                number = Binary("*", number, ratio, token.pos, mark.end)
+            return self.postfix(number, token.pos)
         if token.kind is Kind.NAME:
             self.advance()
             if self.current.kind is Kind.LPAREN:
-                return self.call(token, depth)
-            return Name(token.text, token.pos, token.end)
+                return self.postfix(self.call(token, depth), token.pos)
+            return self.postfix(Name(token.text, token.pos, token.end), token.pos)
         if token.kind is Kind.LPAREN:
             self.advance()
             inner = self.expression(self.charge(depth))
             self.close_paren(token)
-            return inner  # the node keeps the span of its contents, without the parentheses
+            # the node keeps the span of its contents, without the parentheses
+            return self.postfix(inner, token.pos)
         raise self.operand_missing()
 
     def close_paren(self, opener: Token) -> Token:

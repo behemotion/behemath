@@ -153,7 +153,9 @@ def _verify_with_vars(args: VerifyArgs, call: Call) -> dict[str, Any]:
     limits = call.settings.limits
     tree = parse_expression(args.expression, call.locale, limits, declared=set(variables))
     notes: list[str] = []
-    value = evaluate(tree, args.expression, variables, limits, call.rounding, call.trace, notes)
+    value = evaluate(
+        tree, args.expression, variables, limits, call.rounding, call.trace, notes, call.expired
+    )
     percent_shown = "%" in args.expression or has_hundred(tree)
     ratio_written = "/" in args.expression or "÷" in args.expression
     guess = (

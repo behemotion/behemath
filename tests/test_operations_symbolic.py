@@ -616,3 +616,218 @@ def test_substitute_values_as_a_string(capsys: pytest.CaptureFixture[str]) -> No
 def test_substitute_values_object_and_string_in_execute(runner: Supervisor) -> None:
     assert ok(runner, "substitute", expression="x + y", values="x=1; y=2")["expression"] == "3"
     assert fail(runner, "substitute", expression="x", values="x=1; x=2")["code"] == "invalid_input"
+
+
+def test_e_notation_in_the_symbolic_verbs(runner: Supervisor) -> None:
+    assert ok(runner, "simplify", expression="1e3 + x")["expression"] == "x + 1000"
+    assert ok(runner, "simplify", expression="2e-3 * x")["expression"] == "x/500"
+    assert ok(runner, "simplify", expression="2e - 3")["expression"] == "-3 + 2*e"
+    assert ok(runner, "simplify", expression="1*e3 + 1")["expression"] == "e3 + 1"
+
+
+def test_a_declared_symbol_wins_over_e_notation(runner: Supervisor) -> None:
+    doc = ok(runner, "differentiate", expression="1e3", by="e3")
+    assert doc["expression"] == "1"
+    doc = ok(runner, "substitute", expression="1e3", values={"e3": 5})
+    assert doc["expression"] == "5"
+
+
+def test_degree_sign_in_the_symbolic_verbs(runner: Supervisor) -> None:
+    assert ok(runner, "simplify", expression="sin(30°)")["expression"] == "1/2"
+
+
+def test_a_declared_symbol_passes_the_parse_before_the_worker(runner: Supervisor) -> None:
+    # `1e1001` is too large as e-notation, but `e1001` is the declared symbol here
+    assert ok(runner, "differentiate", expression="1e1001", by="e1001")["expression"] == "1"
+    doc = ok(runner, "solve", equations=["2e1001 = 4"], **{"for": ["e1001"]})
+    assert doc["solutions"][0]["e1001"]["expression"] == "2"
+    assert fail(runner, "simplify", expression="1e1001")["message"].startswith(
+        "exponent is too large"
+    )
+
+
+def test_w1_names_through_the_verbs(runner: Supervisor) -> None:
+    assert ok(runner, "simplify", expression="(n + 1)! / n!")["expression"] == "n + 1"
+    assert ok(runner, "differentiate", expression="root(x; 3)", by="x")["expression"] in {
+        "1/(3*x^(2/3))", "x^(-2/3)/3"}  # fmt: skip
+    assert ok(runner, "substitute", expression="comb(n; 2)", values="n=5")["expression"] == "10"
+    assert (
+        ok(runner, "solve", equations=["log(x; 2) = 3"])["solutions"][0]["x"]["expression"] == "8"
+    )
+    assert ok(runner, "simplify", expression="sum + mean")["expression"] == "mean + sum"
+
+
+_W1_SYMBOLIC = [
+    "factorial(n)", "comb(n; 2)", "perm(n; 2)", "mod(x; 3)", "sign(x)", "trunc(x)",
+    "root(x; 3)", "root(x; 2)", "log2(x)", "sum(x; y)", "mean(x; y)", "gcd(12; 18) + x",
+    "(n + 1)! / n!", "x * x!",
+]  # fmt: skip
+
+
+@pytest.mark.parametrize("expression", _W1_SYMBOLIC)
+@pytest.mark.parametrize("verb", ["simplify", "expand", "factor", "differentiate", "integrate"])
+def test_w1_names_never_break_the_expression_verbs(
+    runner: Supervisor, verb: str, expression: str
+) -> None:
+    args: dict[str, Any] = {"expression": expression}
+    if verb in ("differentiate", "integrate"):
+        args["by"] = "x"
+    doc, code = execute(verb, args, S, runner)
+    assert code in (0, 11, 12, 13), doc
+    assert doc["ok"] is (code == 0)
+
+
+@pytest.mark.parametrize(
+    "equation",
+    ["x! = 24", "x! = x^2", "comb(x; 2) = 10", "mod(x; 3) = 1", "mod(x; 3) = x", "sign(x) = 1",
+     "trunc(x) = 2", "trunc(x) + x = 3", "root(x; 3) = -2", "root(x; 2) = -3", "log2(x) = -1",
+     "perm(x; 2) = 20", "gcd(x; 4) = 2", "2^x = x!"],
+)  # fmt: skip
+def test_w1_names_never_break_solve(runner: Supervisor, equation: str) -> None:
+    doc, code = execute("solve", {"equations": [equation]}, S, runner)
+    assert code in (0, 11, 12, 13), doc
+    assert doc["ok"] is (code == 0)
+
+
+def test_w1_solve_exact_values(runner: Supervisor) -> None:
+    def roots(equation: str) -> set[str]:
+        doc = ok(runner, "solve", equations=[equation])
+        return {s["x"]["expression"] for s in doc["solutions"]}
+
+    assert roots("perm(x; 2) = 20") == {"5"}
+    assert roots("root(x; 3) = -2") == {"-8"}
+    assert roots("x*mod(2; 5) = x^2") == {"0", "2"}
+    assert roots("sign(x)*x = 4") == {"-4", "4"}
+    assert ok(runner, "solve", equations=["root(x; 2) = -3"])["kind"] == "none"
+
+
+@pytest.mark.parametrize(
+    ("expression", "values", "want"),
+    [("mod(x; 3)", "x=-7", "2"), ("mod(x; -3)", "x=5", "-1"), ("mod(x; y)", "x=7.5; y=-2", "-1/2"),
+     ("trunc(x)", "x=-7.5", "-7"), ("sign(x)", "x=-2", "-1"), ("comb(n; k)", "n=5; k=2", "10"),
+     ("perm(n; 2)", "n=5", "20"), ("n!", "n=5", "120")],
+)  # fmt: skip
+def test_w1_substitute_values(runner: Supervisor, expression: str, values: str, want: str) -> None:
+    assert ok(runner, "substitute", expression=expression, values=values)["expression"] == want
+
+
+@pytest.mark.parametrize(
+    ("expression", "values"),
+    [("n!", "n=-1"), ("comb(n; 2)", "n=-1"), ("mod(x; y)", "x=1; y=0"), ("n!", "n=1/2")],
+)
+def test_w1_substitute_domain_errors(runner: Supervisor, expression: str, values: str) -> None:
+    assert fail(runner, "substitute", expression=expression, values=values)["code"] == "math_error"
+
+
+@pytest.mark.parametrize(
+    ("expression", "values"),
+    [("factorial(n)", "n=1000000"), ("comb(n; k)", "n=1000000000; k=500000000"),
+     ("perm(n; k)", "n=1000000000; k=100000000")],
+)  # fmt: skip
+def test_w1_substitute_size_limits(runner: Supervisor, expression: str, values: str) -> None:
+    code = fail(runner, "substitute", expression=expression, values=values)["code"]
+    assert code == "limit_exceeded"
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["5!", "0!", "(2 + 1)! ^ 2", "gcd(12; 18; 8)", "gcd(-12; 18)", "lcm(4; 6; 10)", "lcm(0; 6)",
+     "comb(5; 2)", "comb(3; 5)", "perm(5; 2)", "perm(3; 5)", "mod(7; 3)", "mod(-7; 3)",
+     "mod(7; -3)", "mod(7.5; 2)", "mod(7.5; -2)", "trunc(2.7)", "trunc(-2.7)", "sign(-3.5)",
+     "sign(0)", "sum(1; 2; 3.5)", "mean(1; 2)", "mean(1; 2; 6)", "root(27; 3)", "root(16; 4)",
+     "root(-8; 3)", "root(1 / 4; 2)", "root(8; -3)", "log2(8)", "log2(1/4)"],
+)  # fmt: skip
+def test_w1_symbolic_values_agree_with_calculate(runner: Supervisor, text: str) -> None:
+    exact = ok(runner, "calculate", expression=text)
+    got = ok(runner, "simplify", expression=text)
+    assert exact["exact"] is True
+    assert str(exact["value"]) == str(got["value"]), (exact, got)
+
+
+def test_w1_solve_keeps_only_whole_roots_of_perm(runner: Supervisor) -> None:
+    doc = ok(runner, "solve", equations=["perm(x; 2) = 20"])
+    assert [s["x"]["expression"] for s in doc["solutions"]] == ["5"]
+    assert "whole numbers that are not negative" in doc["note"], doc
+    doc = ok(runner, "solve", equations=["perm(x; 2) = 5"])
+    assert doc["kind"] == "none" and doc["solutions"] == []
+    assert "whole numbers that are not negative" in doc["note"], doc
+    doc = ok(runner, "solve", equations=["perm(x; 2) = 0"])
+    assert {s["x"]["expression"] for s in doc["solutions"]} == {"0", "1"}
+
+
+@pytest.mark.parametrize(("equation", "whole"), [("comb(x; 2) = 10", "5"), ("x! = 24", "4")])
+def test_w1_solve_comb_and_factorial_are_whole_or_refused(
+    runner: Supervisor, equation: str, whole: str
+) -> None:
+    doc, code = execute("solve", {"equations": [equation]}, S, runner)
+    if code == 0:
+        assert {s["x"]["expression"] for s in doc["solutions"]} == {whole}, doc
+    else:
+        assert doc["error"]["code"] == "math_error", doc
+
+
+@pytest.mark.parametrize(
+    "equations", [["perm(x; 1) = x"], ["perm(x; 2) = y", "x = 1"], ["x! = x"], ["perm(x; 2) = a"]]
+)
+def test_w1_solve_other_answers_are_refused_or_whole(
+    runner: Supervisor, equations: list[str]
+) -> None:
+    args: dict[str, Any] = {"equations": equations, "for": ["x"]}
+    doc, code = execute("solve", args, S, runner)
+    if code == 0:
+        for sol in doc["solutions"]:
+            value = sol["x"]["value"]
+            assert float(value) >= 0 and float(value) == int(float(value)), doc
+    else:
+        assert doc["error"]["code"] == "math_error", doc
+
+
+def test_w1_solve_identity_in_perm_is_refused(runner: Supervisor) -> None:
+    assert (
+        fail(runner, "solve", equations=["perm(x; 1) = x"])["message"]
+        == "cannot solve for a variable inside factorial, comb or perm"
+    )
+
+
+@pytest.mark.parametrize(("name", "cap"), [("perm", 100), ("comb", 1000)])
+def test_w1_symbolic_count_cap(runner: Supervisor, name: str, cap: int) -> None:
+    import time
+
+    from tests.timing import budget
+
+    doc, code = execute("simplify", {"expression": f"{name}(n; {cap})"}, S, runner)
+    assert code == 0, doc
+    started = time.monotonic()
+    error = fail(runner, "simplify", expression=f"{name}(n; {cap + 1})")
+    assert error["code"] == "limit_exceeded"
+    assert time.monotonic() - started < budget(0.5)
+
+
+@pytest.mark.parametrize(
+    ("expression", "values", "calc"),
+    [("perm(n; 101)", "n=200", "perm(200; 101)"), ("comb(n; 1001)", "n=2000", "comb(2000; 1001)"),
+     ("perm(n; k)", "n=200; k=101", "perm(200; 101)"),
+     ("perm(n; 5000)", "n=10000", "perm(10000; 5000)")],
+)  # fmt: skip
+def test_w1_substitute_above_the_cap_equals_calculate(
+    runner: Supervisor, expression: str, values: str, calc: str
+) -> None:
+    import time
+
+    from tests.timing import budget
+
+    started = time.monotonic()
+    doc, code = execute("substitute", {"expression": expression, "values": values}, S, runner)
+    elapsed = time.monotonic() - started
+    want, wcode = execute("calculate", {"expression": calc}, S, runner)
+    if wcode == 0:
+        assert code == 0, doc
+        assert str(doc["value"]) == str(want["value"])
+    else:
+        assert code == wcode and doc["error"]["code"] == want["error"]["code"], (doc, want)
+    assert elapsed < budget(1.0)
+
+
+def test_w1_substitute_cap_still_refuses_a_symbolic_first_argument(runner: Supervisor) -> None:
+    error = fail(runner, "substitute", expression="perm(n; 101) + m", values="m=1")
+    assert error["code"] == "limit_exceeded"

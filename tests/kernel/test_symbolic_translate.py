@@ -221,3 +221,49 @@ def test_number_large_and_small_within_range() -> None:
     assert small["approx"].startswith("0.000")
     assert small["approx"].lstrip("0.").startswith("2576")
     assert printer.number(sp.Integer(10) ** 5000) == {"num": str(10**5000), "den": "1"}
+
+
+@pytest.mark.parametrize(
+    ("text", "want"),
+    [("5!", "120"), ("factorial(4)", "24"), ("gcd(12; 18)", "6"), ("lcm(4; 6)", "12"),
+     ("comb(5; 2)", "10"), ("perm(5; 2)", "20"), ("mod(-7; 3)", "2"), ("mod(7; -3)", "-2"),
+     ("mod(7.5; -2)", "-1/2"),
+     ("trunc(-5/2)", "-2"), ("trunc(5/2)", "2"), ("sign(-3)", "-1"), ("sum(1; 2; 3)", "6"),
+     ("mean(1; 2; 6)", "3"), ("root(27; 3)", "3"), ("root(-8; 3)", "-2"), ("log2(8)", "3"),
+     ("log(8; 2)", "3"), ("sin(30°)", "1/2"), ("cos(pi/3)", "1/2")],
+)  # fmt: skip
+def test_w1_functions_at_numbers(text: str, want: str) -> None:
+    assert printer.text(tr(text)) == want
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["factorial(n)", "n!", "comb(n, k)", "perm(n, k)", "mod(x, 3)", "sign(x)", "x!/(x - 1)!"],
+)
+def test_w1_symbolic_forms_print_in_the_input_grammar(text: str) -> None:
+    expr = tr(text)
+    written = printer.text(expr)
+    assert printer.outside_grammar(expr) == []
+    assert tr(written) == expr  # the printed text parses back to the same object
+
+
+def test_sum_and_mean_are_plain_arithmetic() -> None:
+    assert printer.text(tr("sum(x; y; 1)")) == "x + y + 1"
+    assert printer.text(tr("mean(x; y)")) == "x/2 + y/2"
+    assert printer.text(tr("root(x; 3)")) == "x^(1/3)"
+    assert printer.text(tr("log2(x)")) == "ln(x)/ln(2)"
+
+
+def test_a_new_name_is_a_symbol_unless_called() -> None:
+    assert printer.text(tr("sum + mean")) == "mean + sum"
+    assert printer.text(tr("2*gcd + root")) == "2*gcd + root"
+    for old in ("sin", "log", "sqrt", "max"):
+        with pytest.raises(InvalidInput, match="is a function"):
+            tr(f"{old} + 1")
+
+
+@pytest.mark.parametrize("text", ["gcd(x; 6)", "lcm(2; y)", "gcd(1/2; 3)", "factorial(-1)", "(-2)!",
+                                  "comb(-1; 2)", "mod(5; 0)", "root(x; 0)", "root(x; y)", "round(x)"])  # fmt: skip
+def test_w1_symbolic_refusals(text: str) -> None:
+    with pytest.raises((InvalidInput, MathError)):
+        tr(text)
