@@ -46,6 +46,7 @@ APPROX_MARKS = ("≈", "~")
 APPROX_WORDS = frozenset(
     {
         "около", "примерно", "приблизительно", "порядка",
+        "təxminən", "təqribən",
         "шамамен", "шамасы", "жуық",
         "about", "approximately", "approx", "roughly", "around", "circa", "ca",
     }
@@ -78,9 +79,12 @@ _SCALE_FORMS: tuple[tuple[str, int, bool], ...] = (
     ("billions", 10**9, False),
     ("billion", 10**9, False),
     ("миллиард", 10**9, True),
+    ("milyard", 10**9, True),
     ("миллион", 10**6, True),
+    ("milyon", 10**6, True),
     ("тысяч", 10**3, True),
     ("млрд", 10**9, False),
+    ("mlrd", 10**9, False),
     ("тыс", 10**3, False),
     ("мың", 10**3, True),
     ("млн", 10**6, False),
@@ -92,6 +96,7 @@ _PERCENT_FORMS: tuple[tuple[str, bool], ...] = (
     ("процент", True),
     ("percent", False),
     ("пайыз", True),
+    ("faiz", True),
     ("pct", False),
 )
 # Percentage points after a number: read as a percent result in points (ruling 2 of fix 2).
@@ -99,6 +104,7 @@ _POINT_FORMS = ("п.п.", "п. п.", "p.p.", "пп", "pp")
 _POINT_WORDS: tuple[tuple[str, str], ...] = (
     ("процентн", "пункт"),
     ("пайыздық", "тармақ"),
+    ("faiz", "bənd"),
     ("percentage", "point"),
 )
 # Number words behemath does not model: a number followed by one of them cannot be judged.
@@ -115,6 +121,8 @@ _UNMODELLED = (
     "dozen",
     "тыщ",
     "жүз",
+    "trilyon",
+    "yüz",
 )
 
 
@@ -583,12 +591,18 @@ _COARSE_SENTENCE: dict[str, str] = {
     "en": "{written} is rounded too coarsely",
     "ru": "{written} — слишком грубое округление",
     "kk": "{written} — тым өрескел дөңгелектеу",
+    "az": "{written} — həddən artıq kobud yuvarlaqlaşdırma",
 }
+
+# locales whose sentence puts the two numbers side by side (`{correct}, {written} емес`): a comma
+# decimal there must not sit next to the comma between them, so a `;` takes its place
+_NUMBER_FIRST = frozenset({"kk", "az"})
 
 _TEMPLATES: dict[str, tuple[str, str]] = {
     "en": ("{expression} {eq} {correct}, not {written}", "; write {suggested}"),
     "ru": ("{expression} {eq} {correct}, а не {written}", "; следует писать {suggested}"),
     "kk": ("{expression} {eq} {correct}, {written} емес", "; {suggested} деп жазыңыз"),
+    "az": ("{expression} {eq} {correct}, {written} deyil", "; {suggested} yazın"),
 }
 
 
@@ -617,7 +631,7 @@ def correction(
         if verdict.suggested is not None:
             sentence += tail.format(suggested=verdict.suggested)
         return sentence if sentence.endswith(".") else sentence + "."
-    if locale == "kk" and ("," in correct or "," in written_text):
+    if locale in _NUMBER_FIRST and ("," in correct or "," in written_text):
         head = head.replace("}, {", "}; {")  # a comma decimal must not sit next to a comma
     sentence = head.format(
         expression=expression, eq="=" if exact else "≈", correct=correct, written=written_text
@@ -631,6 +645,7 @@ _LINK: dict[str, str] = {
     "en": "{written} = {correct}, not {expression}",
     "ru": "{written} = {correct}, а не {expression}",
     "kk": "{written} = {correct}, {expression} емес",
+    "az": "{written} = {correct}, {expression} deyil",
 }
 
 
@@ -648,7 +663,7 @@ def link_correction(
         return f"{expression} ≠ {written_text}."
     shown = render(Num(verdict.claimed), locale, None, "half_up")
     head = _LINK[locale]
-    if locale == "kk" and ("," in shown.formatted or "," in expression):
+    if locale in _NUMBER_FIRST and ("," in shown.formatted or "," in expression):
         head = head.replace("}, {", "}; {")
     sentence = head.format(
         written=written_text, correct=shown.formatted, expression=expression

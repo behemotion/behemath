@@ -18,7 +18,7 @@ if hasattr(sys, "set_int_max_str_digits"):
 
 from behemath.kernel.errors import InvalidInput
 
-Locale = Literal["ru", "kk", "en"]
+Locale = Literal["ru", "kk", "az", "en"]
 Rounding = Literal["half_up", "half_even"]
 
 SCALES: Mapping[str, int] = {
@@ -29,9 +29,12 @@ SCALES: Mapping[str, int] = {
     "млн": 10**6,
     "million": 10**6,
     "mln": 10**6,
+    "milyon": 10**6,
     "млрд": 10**9,
     "billion": 10**9,
     "bn": 10**9,
+    "mlrd": 10**9,
+    "milyard": 10**9,
 }
 
 # space, no-break space, thin space, narrow no-break space

@@ -12,7 +12,7 @@ from typing import Any, Literal, cast, get_args
 
 from .kernel.limits import MAX_WORKERS, Limits
 
-Locale = Literal["ru", "kk", "en"]
+Locale = Literal["ru", "kk", "az", "en"]
 _LOCALES: tuple[str, ...] = get_args(Locale)
 _LIMIT_FIELDS = {f.name: f.type for f in fields(Limits)}
 

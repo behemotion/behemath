@@ -807,7 +807,7 @@ def verify_statement(
     return None
 
 
-_OTHER: dict[str, Locale] = {"ru": "en", "kk": "en", "en": "ru"}
+_OTHER: dict[str, Locale] = {"ru": "en", "kk": "en", "az": "en", "en": "ru"}
 
 
 class _Judge:

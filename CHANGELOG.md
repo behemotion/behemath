@@ -3,6 +3,24 @@
 Each release's section is its GitHub Release's notes. The design is
 `docs/specs/2026-12-14-behemath-design.md`.
 
+## 0.1.2 — 2026-12-18
+
+Azerbaijani (`az`) as a fourth locale next to `en`, `ru` and `kk`. Nothing else changes;
+install as for 0.1.0 with `v0.1.2` and `behemath-0.1.2-py3-none-any.whl`.
+
+- `locale` (and `BEHEMATH_LOCALE`) accepts `az`. It writes and reads numbers as `ru` and `kk`
+  do: `1 385,1`.
+- `check` and `verify` write their corrections in Azerbaijani for `locale: az`
+  (`5 + 3 = 8, 9 deyil.`), with `;` between the two numbers when a comma decimal would touch
+  the separating comma, as in `kk`.
+- `check` reads Azerbaijani texts in every locale: `milyon`, `milyard`, `mlrd`, `faiz`,
+  `faiz bəndi`, `təxminən`, `təqribən`, `₼`, units such as `manat`, `saat`, `gün`, `dəq`,
+  and the genitive `250 000-in 12 %-i` (12 % of 250 000).
+- Not read: `min` as Azerbaijani "thousand". behemath reads `min` as minutes in every
+  locale, so `320 min` is 320 minutes.
+- Open: the Azerbaijani correction sentences are an agent's draft and still need a native
+  speaker's reading.
+
 ## 0.1.1 — 2026-12-17
 
 A patch of `check`, asked for by kmg-agents-core. Nothing else changes; install as for 0.1.0

@@ -108,12 +108,15 @@ UNITS: Mapping[str, UnitDef] = {
     "мкс": UnitDef(F(1, 10**6), TIME),
     "min": UnitDef(F(60), TIME),
     "мин": UnitDef(F(60), TIME),
+    "dəq": UnitDef(F(60), TIME),
     "h": UnitDef(F(3600), TIME),
     "ч": UnitDef(F(3600), TIME),
     "сағ": UnitDef(F(3600), TIME),
+    "saat": UnitDef(F(3600), TIME),
     "d": UnitDef(F(86_400), TIME),
     "сут": UnitDef(F(86_400), TIME),
     "тәулік": UnitDef(F(86_400), TIME),
+    "gün": UnitDef(F(86_400), TIME),
     "week": UnitDef(F(604_800), TIME),
     "нед": UnitDef(F(604_800), TIME),
     # temperature (K); Celsius and Fahrenheit are affine
@@ -165,9 +168,12 @@ UNITS: Mapping[str, UnitDef] = {
     "млн": UnitDef(F(10**6), NUMBER),
     "million": UnitDef(F(10**6), NUMBER),
     "mln": UnitDef(F(10**6), NUMBER),
+    "milyon": UnitDef(F(10**6), NUMBER),
     "млрд": UnitDef(F(10**9), NUMBER),
     "billion": UnitDef(F(10**9), NUMBER),
     "bn": UnitDef(F(10**9), NUMBER),
+    "mlrd": UnitDef(F(10**9), NUMBER),
+    "milyard": UnitDef(F(10**9), NUMBER),
 }
 
 # name -> (the spellings to use instead, why); a prefix carries over: Gcal -> Gcal_th, Gcal_IT

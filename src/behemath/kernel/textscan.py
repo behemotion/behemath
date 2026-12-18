@@ -72,14 +72,17 @@ class TextToken:
 
 DIGITS = "0123456789"
 BLANKS = SPACES + "\t"
-CURRENCY = "$€£₽₸¥"
+CURRENCY = "$€£₽₸₼¥"
 # soft hyphen, zero-width characters, and the invisible marks of text direction
 IGNORABLE = "\u00ad\u200b\u200c\u200d\u2060\ufeff\u200e\u200f\u202a\u202b\u202c\u202d\u202e"
 GROUPING = SPACES + "\u2007'’"  # characters that group digits (figure space, apostrophes)
 MAX_FACTORIAL = 1000
 MAX_E = 1000  # the largest exponent of a number in e-notation
-_GENITIVE = ("ның", "нің", "дың", "дің", "тың", "тің")  # kk `250 000-ның 12 %-ы`
-_POSSESSIVE = ("ы", "і", "сы", "сі")
+_GENITIVE = (
+    *("ның", "нің", "дың", "дің", "тың", "тің"),  # kk `250 000-ның 12 %-ы`
+    *("in", "ın", "un", "ün", "nin", "nın", "nun", "nün"),  # az `250 000-in 12 %-i`
+)
+_POSSESSIVE = ("ы", "і", "сы", "сі", "i", "ı", "u", "ü", "si", "sı", "su", "sü")
 TIMES = "xXхХ"  # Latin x, X and Cyrillic х, Х
 SUPERSCRIPTS = "⁰¹²³⁴⁵⁶⁷⁸⁹"
 _OPERATORS = {
@@ -108,6 +111,7 @@ UNITS = frozenset(
         "kg", "g", "t", "m", "km", "cm", "mm", "ha", "l", "ml", "h", "hr", "hrs", "min", "s",
         "sec", "pcs", "pc", "kw", "kwh", "mw", "mwh", "lb", "lbs", "oz", "ft", "usd", "eur",
         "kzt", "rub", "m²", "m³", "km²", "°", "°c", "°f",
+        "ton", "kq", "sm", "dəq", "san", "saat", "gün", "ədəd", "manat", "azn", "qəp", "kvt",
     }
 )  # fmt: skip
 _COMPOUND = "compound scale"
@@ -408,7 +412,7 @@ def _letters(text: str, pos: int) -> int:
 
 
 def _genitive_end(text: str, pos: int) -> int | None:
-    """The end of a kk genitive ending `-ның` at `pos`, or None."""
+    """The end of a kk or az genitive ending (`-ның`, `-in`) at `pos`, or None."""
     if text[pos : pos + 1] != "-":
         return None
     stop = _letters(text, pos + 1)

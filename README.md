@@ -2,7 +2,7 @@
 
 The math and computation layer of the BEHEMOTION harness: exact arithmetic, percentages, a
 checker for the arithmetic in a text, table statistics, symbolic algebra and calculus, finance
-and unit conversion, for agents that must not compute numbers in their heads. Version 0.1.1,
+and unit conversion, for agents that must not compute numbers in their heads. Version 0.1.2,
 34 operations on two surfaces.
 
 [![CI](https://github.com/behemotion/behemath/actions/workflows/ci.yml/badge.svg)](https://github.com/behemotion/behemath/actions/workflows/ci.yml)
@@ -10,7 +10,7 @@ and unit conversion, for agents that must not compute numbers in their heads. Ve
 
 ## Status
 
-v0.1.1 (2026-12-17), a patch of `check` on v0.1.0 (2026-12-16): all 34 operations exist on both surfaces, `bash scripts/ci.sh`
+v0.1.2 (2026-12-18), the Azerbaijani locale on v0.1.1 (2026-12-17) and v0.1.0 (2026-12-16): all 34 operations exist on both surfaces, `bash scripts/ci.sh`
 passes, and the beherouter mount is proved by `bash scripts/beherouter_smoke.sh` against
 beherouter v0.2.8. It is a library and two command-line programs, not a running service, and it
 is not on PyPI: install it from a GitHub Release (below). Changes are in
@@ -25,7 +25,7 @@ beheaxi, the CLI framework, is installed from its git tag:
 ```bash
 uv venv && source .venv/bin/activate
 uv pip install "beheaxi @ git+https://github.com/behemotion/beheaxi@v0.2.3" \
-  "behemath[mcp] @ https://github.com/behemotion/behemath/releases/download/v0.1.1/behemath-0.1.1-py3-none-any.whl"
+  "behemath[mcp] @ https://github.com/behemotion/behemath/releases/download/v0.1.2/behemath-0.1.2-py3-none-any.whl"
 behemath calculate --expression "620 × 24 × 30"
 ```
 

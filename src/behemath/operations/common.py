@@ -66,7 +66,7 @@ class CommonArgs(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     steps: bool = False
-    locale: Literal["ru", "kk", "en"] | None = None
+    locale: Literal["ru", "kk", "az", "en"] | None = None
     places: Int | None = Field(None, ge=0, le=1000)
     rounding: Literal["half_up", "half_even"] = "half_up"
     numbers: Literal["string", "json"] = "string"
