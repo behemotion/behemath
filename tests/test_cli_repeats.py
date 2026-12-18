@@ -186,3 +186,20 @@ def test_e_notation_hint(capsys: pytest.CaptureFixture[str], text: str) -> None:
     code, out, _ = run(capsys, "calculate", "--expression", text, "--json")
     hint = json.loads(out)["error"]["hint"]
     assert code == 11 and "10^" in hint and "* e" not in hint and "* E" not in hint
+
+
+def test_typer_reads_the_collecting_types_from_hints_and_signature() -> None:
+    """Typer up to 0.29.3 takes a parameter's type from the signature, 0.29.5 from the type hints:
+    both must give the collecting (list or count) types, or a scalar option arrives as a string
+    and `len(value) > 1` reports any value longer than one character as given twice."""
+    import inspect
+    from typing import get_type_hints
+
+    commands = [c for c in app._typer.registered_commands if c.name != "describe"]
+    assert len(commands) == len(OPERATIONS)
+    for command in commands:
+        callback = command.callback
+        assert callback is not None
+        hints = get_type_hints(callback, include_extras=True)
+        for name, param in inspect.signature(callback).parameters.items():
+            assert hints[name] == param.annotation, f"{command.name} {name}"

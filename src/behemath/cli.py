@@ -413,8 +413,20 @@ def _verb(op: Operation) -> Callable[..., None]:
     return verb
 
 
+def _register(op: Operation) -> None:
+    """Register the verb: beheaxi builds the manifest from its type hints now, Typer builds the
+    command from them later (0.29.5 prefers them to the signature). So once beheaxi has read
+    them, the hints become the collecting types of the signature. The dict is changed in place:
+    the callback beheaxi registers with Typer (functools.wraps) shares it."""
+    verb = _verb(op)
+    app.command(name=op.name, pinned=op.pinned)(verb)
+    hints = verb.__annotations__
+    hints.clear()
+    hints.update({n: p.annotation for n, p in inspect.signature(verb).parameters.items()})
+
+
 for _op in OPERATIONS:
-    app.command(name=_op.name, pinned=_op.pinned)(_verb(_op))
+    _register(_op)
 
 
 @app.status()

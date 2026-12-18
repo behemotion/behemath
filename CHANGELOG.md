@@ -3,10 +3,20 @@
 Each release's section is its GitHub Release's notes. The design is
 `docs/specs/2026-12-14-behemath-design.md`.
 
-## 0.1.2 — 2026-12-18
+## 0.1.3 — 2026-12-18
 
-Azerbaijani (`az`) as a fourth locale next to `en`, `ru` and `kk`. Nothing else changes;
-install as for 0.1.0 with `v0.1.2` and `behemath-0.1.2-py3-none-any.whl`.
+A fix for Typer 0.29.5, plus the Azerbaijani locale of 0.1.2 (below), which was tagged but
+never released. Install as for 0.1.0 with `v0.1.3` and `behemath-0.1.3-py3-none-any.whl`.
+
+- With Typer 0.29.5, which a fresh install of 0.1.0 or 0.1.1 now picks up, every CLI option that
+  takes one value refused any value longer than one character as "given more than once"
+  (`behemath calculate --expression "1 + 1"`). Typer 0.29.5 reads an option's type from the
+  type hints instead of the signature. The hints now hold the types the CLI collects with, on
+  every Typer version. The MCP server was not affected.
+
+## 0.1.2 — 2026-12-18 (tagged, not released)
+
+Azerbaijani (`az`) as a fourth locale next to `en`, `ru` and `kk`.
 
 - `locale` (and `BEHEMATH_LOCALE`) accepts `az`. It writes and reads numbers as `ru` and `kk`
   do: `1 385,1`.

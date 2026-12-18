@@ -8,7 +8,7 @@ from behemath.kernel.limits import Limits
 
 
 def test_version_comes_from_metadata() -> None:
-    assert behemath.__version__ == version("behemath") == "0.1.2"
+    assert behemath.__version__ == version("behemath") == "0.1.3"
 
 
 @pytest.mark.parametrize(
