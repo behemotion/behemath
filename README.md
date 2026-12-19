@@ -2,7 +2,7 @@
 
 The math and computation layer of the BEHEMOTION harness: exact arithmetic, percentages, a
 checker for the arithmetic in a text, table statistics, symbolic algebra and calculus, finance
-and unit conversion, for agents that must not compute numbers in their heads. Version 0.1.4,
+and unit conversion, for agents that must not compute numbers in their heads. Version 0.2.0,
 34 operations on two surfaces.
 
 [![CI](https://github.com/behemotion/behemath/actions/workflows/ci.yml/badge.svg)](https://github.com/behemotion/behemath/actions/workflows/ci.yml)
@@ -10,7 +10,7 @@ and unit conversion, for agents that must not compute numbers in their heads. Ve
 
 ## Status
 
-v0.1.4 (2026-12-18), one function table for `calculate` and the symbolic verbs, `n!`, `°`, e-notation and `define` on `calculate`, on v0.1.3 (2026-12-18), the Azerbaijani locale and a fix for Typer 0.29.5, on v0.1.1 (2026-12-17) and v0.1.0 (2026-12-16): all 34 operations exist on both surfaces, `bash scripts/ci.sh`
+v0.2.0 (2026-12-19), one function table for `calculate` and the symbolic verbs, `n!`, `°`, e-notation and `define` on `calculate`, on v0.1.3 (2026-12-18), the Azerbaijani locale and a fix for Typer 0.29.5, on v0.1.1 (2026-12-17) and v0.1.0 (2026-12-16): all 34 operations exist on both surfaces, `bash scripts/ci.sh`
 passes, and the beherouter mount is proved by `bash scripts/beherouter_smoke.sh` against
 beherouter v0.2.8. It is a library and two command-line programs, not a running service, and it
 is not on PyPI: install it from a GitHub Release (below). Changes are in
@@ -25,7 +25,7 @@ beheaxi, the CLI framework, is installed from its git tag:
 ```bash
 uv venv && source .venv/bin/activate
 uv pip install "beheaxi @ git+https://github.com/behemotion/beheaxi@v0.2.3" \
-  "behemath[mcp] @ https://github.com/behemotion/behemath/releases/download/v0.1.4/behemath-0.1.4-py3-none-any.whl"
+  "behemath[mcp] @ https://github.com/behemotion/behemath/releases/download/v0.2.0/behemath-0.2.0-py3-none-any.whl"
 behemath calculate --expression "620 × 24 × 30"
 ```
 
@@ -175,7 +175,7 @@ too large"). A name given in `vars`, `for`, `by` or `values` wins over an e-numb
 (`vars: {"e3": 2}` keeps `e3` a variable, and `1e3` is then refused as a missing operator) and,
 where no `(` follows it, over a function name. Followed by `(`, `calculate` refuses it ("`mean`
 is a variable, not a function"), while a symbolic verb still reads the function:
-`substitute` of `mean(x; 2)` with `values {"mean": 3, "x": 1}` gives `3/2`. `vars` still refuses only the ten names `calculate` had before 0.1.4
+`substitute` of `mean(x; 2)` with `values {"mean": 3, "x": 1}` gives `3/2`. `vars` still refuses only the ten names `calculate` had before 0.2.0
 (`sqrt abs min max round floor ceil ln log10 exp`) and the constants.
 
 In `calculate` the results of `factorial`, `comb`, `perm`, `gcd`, `lcm`, `mod`, `trunc`, `sign`,
@@ -402,11 +402,11 @@ From the build ledgers; each is a deliberate or deferred choice, not a hidden de
   the quantities of a `calculate-units` expression (`1e3 m` is refused) or in the `factors` of
   `convert` (`"8.5e-1 t/m3"` is refused). The exponent is at most 1000 either way: beyond it
   an expression is refused ("exponent is too large"; in the symbolic verbs `1e1001` was the
-  symbol `e1001` times 1 before 0.1.4). A table cell such as `"1e5"`, which 0.1.3 skipped as
-  text, is counted as a number since 0.1.4, so a total can differ from 0.1.3 (`"1e5"` and
+  symbol `e1001` times 1 before 0.2.0). A table cell such as `"1e5"`, which 0.1.3 skipped as
+  text, is counted as a number since 0.2.0, so a total can differ from 0.1.3 (`"1e5"` and
   `"2"` summed to 2, now 100002); a cell in e-notation beyond what a cell may hold
   (`"1e1000"`) is skipped as "not a number". In the symbolic verbs
-  a number glued to `e` or `E` and an exponent with an optional sign is a number since 0.1.4:
+  a number glued to `e` or `E` and an exponent with an optional sign is a number since 0.2.0:
   `1e3`, `1e+3` (was `e + 3`), `2e-3`, `2E-3` (was `2*E - 3`); `2e-3x` keeps the
   old reading (2·e − 3x) because a letter follows the digits, `2e-3 x` and `2e-3*x` are
   0.002·x, `2e - 3` with spaces is unchanged, and a symbol of that spelling declared in `for`,
@@ -436,7 +436,7 @@ From the build ledgers; each is a deliberate or deferred choice, not a hidden de
   value lost digits to cancellation, the result is still printed as if it had its full
   precision: `(sqrt(2)*10^60 + 1/3) - sqrt(2)*10^60` has about 20 known digits, and a
   function of it still prints 50. This holds for every inexact result since 0.1.0.
-- Before 0.1.4 the 50-digit value of an inexact result was rounded twice, which could make its
+- Before 0.2.0 the 50-digit value of an inexact result was rounded twice, which could make its
   last (50th) digit wrong; it is now rounded once, so a result can differ in the last digit
   from 0.1.3. A value shown at fewer places is rounded again from the 50-digit value, so at
   `places` 48–49 the last shown digit can be off by one (`tan(-883/263)` at `places` 49).

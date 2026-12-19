@@ -282,7 +282,7 @@ def read_number(raw: object, locale: Locale, limits: Limits) -> Fraction | str:
         except ValueError:
             return "not a number"
         if _has_exponent(raw, locale):
-            # before 0.1.4 a cell in e-notation was text and was skipped; one beyond what a
+            # before 0.2.0 a cell in e-notation was text and was skipped; one beyond what a
             # cell holds still is, and never fails the table
             try:
                 _check_cell(value)

@@ -40,7 +40,7 @@ _ONE_ARGUMENT: dict[str, Any] = {
 }
 
 FUNCTIONS: frozenset[str] = functions.NAMES - {"round"}
-# The names D1 had before 0.1.4: bare, they are an error as before. A name new to D1 is a
+# The names D1 had before 0.2.0: bare, they are an error as before. A name new to D1 is a
 # function only when `(` follows it; bare, it is a free symbol (spec 5.1).
 D1_LEGACY: frozenset[str] = frozenset({*_ONE_ARGUMENT, "min", "max", "log", "log10"})
 CONSTANTS: frozenset[str] = frozenset({"pi", "e", "inf"})
@@ -328,7 +328,7 @@ def _check_size(name: str, args: tuple[Any, ...], limits: Limits) -> None:
 
 
 def _new(name: str, args: tuple[Any, ...], symbols: Symbols, limits: Limits, node: Call) -> Any:
-    """The functions added in 0.1.4, as SymPy objects."""
+    """The functions added in 0.2.0, as SymPy objects."""
     x = args[0]
     if name == "sum":
         return sympy.Add(*args)

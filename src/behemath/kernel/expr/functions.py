@@ -39,7 +39,7 @@ def _table() -> dict[str, Function]:
 
 TABLE: Mapping[str, Function] = MappingProxyType(_table())
 NAMES: frozenset[str] = frozenset(TABLE)
-# The names that existed before 0.1.4. `vars` refuses only these, so a variable called `sum`
+# The names that existed before 0.2.0. `vars` refuses only these, so a variable called `sum`
 # or `log` keeps working (spec 5.1 "existing calls keep their reading").
 LEGACY: frozenset[str] = frozenset(
     {"sqrt", "abs", "min", "max", "round", "floor", "ceil", "ln", "log10", "exp"}

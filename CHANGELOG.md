@@ -3,11 +3,11 @@
 Each release's section is its GitHub Release's notes. The design is
 `docs/specs/2026-12-14-behemath-design.md`.
 
-## 0.1.4 — 2026-12-18
+## 0.2.0 — 2026-12-19
 
 Wave 1 of the expansion (`docs/specs/2026-12-18-behemath-expansion.md`): one function table,
-more functions, and a formula sheet. Install as for 0.1.0 with `v0.1.4` and
-`behemath-0.1.4-py3-none-any.whl`.
+more functions, and a formula sheet. Install as for 0.1.0 with `v0.2.0` and
+`behemath-0.2.0-py3-none-any.whl`.
 
 - `calculate`, the seven symbolic verbs and `verify` with `vars` now read the same 32
   functions (not `round` in the symbolic verbs, and `gcd`/`lcm` take numbers only there);
@@ -51,7 +51,7 @@ more functions, and a formula sheet. Install as for 0.1.0 with `v0.1.4` and
   now refused ("an operator is missing between `2` and `K`"; write `2 * K`), as `2 k` with
   `vars {"k": 3}` always was. The same holds for `Млн`, `MLN`, `Thousand` and the other
   scale words. Without such a name, `2 K` is still 2000.
-- **Changed result:** before 0.1.4 the 50-digit value of an inexact result was rounded twice,
+- **Changed result:** before 0.2.0 the 50-digit value of an inexact result was rounded twice,
   which could make its last (50th) digit wrong. The 50-digit value is now rounded once, so
   results can differ in the last digit from 0.1.3. A value shown at fewer places is still
   rounded from the 50-digit value, so at `places` 48–49 its last shown digit can be off by

@@ -520,7 +520,7 @@ The order follows what the owner named (chains, then matrices and derivatives) a
 waves need (`chain` makes row preparation worth having; `matrix` gives the gradient and the
 Jacobian their result type).
 
-**Versions.** Each wave is a patch bump (`0.1.4` … `0.1.12`), by the owner's standing rule.
+**Versions.** Wave 1 is `0.2.0`, by the owner's decision of 2026-12-19 (this spec first said `0.1.4`, and the wave 1 plan still does). Each later wave is a patch bump on it (`0.2.1` … `0.2.8`), by the owner's standing rule.
 Adding operations would normally be a minor bump; this spec does not ask for one.
 
 ## 15. Acceptance
