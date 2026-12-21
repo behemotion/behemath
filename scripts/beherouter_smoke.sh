@@ -2,8 +2,10 @@
 # beherouter mount smoke (spec 8.4): scripts/beherouter_smoke.sh
 # A released beherouter, in a venv of its own (it caps fastmcp below 4; behemath's MCP extra needs
 # 4), mounts this checkout's behemath-mcp through contrib/beherouter/registry.toml as it stands,
-# lists the tools through the gateway, calls `calculate`, `solve` and a failing `1 / 0`, shuts
-# down and checks that no gateway, behemath-mcp or behemath.worker process is left behind.
+# runs `beherouter serve` on a free loopback port, lists the tools through the gateway, calls
+# `calculate`, `solve` and a failing `1 / 0`, stops the gateway and checks that no behemath-mcp
+# or behemath.worker process is left behind. Needs beherouter 0.2.10 or later: before it,
+# `serve` did not answer calls to an `mcp-stdio` surface.
 # Run from the repository root after `uv sync`. BEHEROUTER is the pip requirement to install
 # (default: the tag below; its dependencies are held to scripts/beherouter-constraints.txt);
 # PYTHON the beherouter venv's interpreter version.
@@ -12,7 +14,7 @@
 set -euo pipefail
 for name in $(compgen -e | grep '^BEHEMATH_\|^BEHEROUTER_' || true); do unset "$name"; done
 
-beherouter=${BEHEROUTER:-"beherouter @ git+https://github.com/behemotion/beherouter@v0.2.8"}
+beherouter=${BEHEROUTER:-"beherouter @ git+https://github.com/behemotion/beherouter@v0.2.10"}
 python=${PYTHON:-3.12}
 root=$(pwd)
 registry="$root/contrib/beherouter/registry.toml"
@@ -26,7 +28,11 @@ bin=$(uv run --quiet python -c 'import sys; print(sys.prefix)')/bin
     exit 1
 }
 work=$(mktemp -d)
-cleanup() { rm -rf "$work"; }
+serve_pid=
+cleanup() {
+    [ -z "$serve_pid" ] || kill "$serve_pid" 2>/dev/null || true
+    rm -rf "$work"
+}
 trap cleanup EXIT
 
 fail() {
@@ -70,11 +76,34 @@ print((b["name"], b["attach"], b["catalogue"], b["probe"], b["advertised"]) == (
     fail "behemath does not attach, list its $expected tools and answer behemath_health"
 echo "smoke: attached; $expected tools advertised; probe behemath_health ok"
 
-"$work/router/bin/python" "$root/scripts/beherouter_smoke_driver.py" "$registry" \
+port=$("$work/router/bin/python" -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
+"$router" serve --host 127.0.0.1 --port "$port" >"$work/serve.log" 2>&1 &
+serve_pid=$!
+up=
+for _ in $(seq 1 120); do
+    kill -0 "$serve_pid" 2>/dev/null || break
+    if "$work/router/bin/python" -c 'import sys, urllib.request; urllib.request.urlopen(sys.argv[1], timeout=2)' \
+        "http://127.0.0.1:$port/healthz" 2>/dev/null; then
+        up=1
+        break
+    fi
+    sleep 0.5
+done
+[ -n "$up" ] || {
+    tail -20 "$work/serve.log" >&2
+    fail "beherouter serve did not come up on 127.0.0.1:$port"
+}
+
+"$work/router/bin/python" "$root/scripts/beherouter_smoke_driver.py" "$registry" "$port" \
     2>"$work/driver.err" || {
     grep -v 'standalone SSE writer\|^ \|^Traceback\|^anyio\.' "$work/driver.err" >&2 || true
+    tail -20 "$work/serve.log" >&2
     fail "the calls through the gateway failed"
 }
+
+kill "$serve_pid"
+wait "$serve_pid" 2>/dev/null || true
+serve_pid=
 
 # nothing may outlive the run; a stdio child needs a moment to see its stdin close
 for _ in $(seq 1 40); do
@@ -84,4 +113,4 @@ for _ in $(seq 1 40); do
 done
 [ -z "$left" ] || fail "processes left behind: $(echo "$left" | tr '\n' ' ')"
 
-echo "smoke: PASS (registry-lint, attach + probe, calculate, solve, ok:false, clean shutdown)"
+echo "smoke: PASS (registry-lint, attach + probe, serve, calculate, solve, ok:false, clean shutdown)"

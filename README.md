@@ -12,7 +12,7 @@ and unit conversion, for agents that must not compute numbers in their heads. Ve
 
 v0.2.0 (2026-12-19), one function table for `calculate` and the symbolic verbs, `n!`, `°`, e-notation and `define` on `calculate`, on v0.1.3 (2026-12-18), the Azerbaijani locale and a fix for Typer 0.29.5, on v0.1.1 (2026-12-17) and v0.1.0 (2026-12-16): all 34 operations exist on both surfaces, `bash scripts/ci.sh`
 passes, and the beherouter mount is proved by `bash scripts/beherouter_smoke.sh` against
-beherouter v0.2.8. It is a library and two command-line programs, not a running service, and it
+beherouter v0.2.10. It is a library and two command-line programs, not a running service, and it
 is not on PyPI: install it from a GitHub Release (below). Changes are in
 [`CHANGELOG.md`](CHANGELOG.md). Design: [`docs/specs/2026-12-14-behemath-design.md`](docs/specs/2026-12-14-behemath-design.md).
 
@@ -330,9 +330,9 @@ and publishes the five pinned tools; the other 29 are reached through the gatewa
    `beherouter registry-lint --path registry.toml`, then `beherouter health --deep`.
 3. Keep `BEHEROUTER_CALL_TIMEOUT_S`, if set, above `BEHEMATH_TIME_LIMIT_S`.
 
-`bash scripts/beherouter_smoke.sh` proves the mount against a released beherouter (v0.2.8) in a
+`bash scripts/beherouter_smoke.sh` proves the mount against a released beherouter (v0.2.10) in a
 venv of its own, because beherouter caps FastMCP below 4 and `behemath-mcp` needs 4. It attaches
-the entry, lists the tools through the gateway, calls `calculate` (`620 × 24 × 30` is `446400`),
+the entry, runs `beherouter serve`, lists the tools through the gateway, calls `calculate` (`620 × 24 × 30` is `446400`),
 `solve` and a failing `1 / 0`, and checks that nothing is left running. It needs network access to
 install beherouter from GitHub; without it the script says so and exits 77 (skipped). The
 `beheaxi-cli` plugin can also mount the CLI, but it passes no stdin, so it reaches only operations
@@ -441,12 +441,8 @@ From the build ledgers; each is a deliberate or deferred choice, not a hidden de
   from 0.1.3. A value shown at fewer places is rounded again from the 50-digit value, so at
   `places` 48–49 the last shown digit can be off by one (`tan(-883/263)` at `places` 49).
 - FastMCP prints one INFO line on stderr before behemath's JSON log lines.
-- beherouter v0.2.8: `beherouter serve` hangs on calls to an `mcp-stdio` surface (observed
-  2026-12-14: listing works, a tool call never answers). `beherouter health --deep`
-  attaches and probes correctly. The cause looks like `serve` building the gateway in one
-  event loop and serving it in another, which strands the keep-alive stdio child; the smoke
-  script serves the gateway in a single loop to get around it. Until beherouter fixes it, mount
-  behemath at a live gateway only after testing a call there.
+- Mount behemath on beherouter 0.2.10 or later. In 0.2.8 and earlier `beherouter serve` lists
+  the tools of an `mcp-stdio` surface but never answers a call to one.
 
 ## Contributing, security, license
 

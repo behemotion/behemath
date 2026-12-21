@@ -1,5 +1,5 @@
-# Constraints for scripts/beherouter_smoke.sh: beherouter v0.2.8's dependencies as they resolved
-# on 2026-12-09 (the same set behesid's smoke uses), so an upstream release cannot turn the
+# Constraints for scripts/beherouter_smoke.sh: the dependencies of beherouter v0.2.8 to v0.2.10
+# (one set) as they resolved on 2026-12-09 (the same set behesid's smoke uses), so an upstream release cannot turn the
 # beherouter job red. Refresh when the smoke moves to another beherouter tag:
 #   echo "beherouter @ git+https://github.com/behemotion/beherouter@<tag>" |
 #     uv pip compile --universal --python-version 3.12 --no-emit-package beherouter --no-header - \
