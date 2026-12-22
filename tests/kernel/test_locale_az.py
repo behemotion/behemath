@@ -14,7 +14,7 @@ from behemath.config import ConfigError, load_settings
 from behemath.kernel import numbers
 from behemath.kernel.numbers import localized, scan_number
 from behemath.operations.common import CommonArgs
-from tests.kernel.test_check_review2 import codes
+from tests.kernel.test_check_review2 import codes, run
 from tests.kernel.test_claims import sentence
 from tests.kernel.test_textscan import show
 
@@ -70,3 +70,58 @@ def test_az_genitive_reads_a_percent_of_a_number() -> None:
     assert codes("250 000-in 12 %-i = 30 000", "az") in ("R", "RU")
     assert codes("250 000-in 12 %-i = 35 000", "az") in ("W", "WU")
     assert "OP*" not in show("250 000-in evi", "az")  # no number follows: not a product
+
+
+# --- `min` = thousand, in az only ----------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("text", "verdicts"),
+    [
+        ("Gəlir 430 min AZN (620 × 24 × 30).", "W"),
+        ("Gəlir 446,4 min AZN (620 × 24 × 30).", "R"),
+        ("620 × 24 × 30 = 446,4 min AZN", "R"),
+        ("620 × 24 × 30 = 430 min AZN", "W"),
+        ("620 × 24 × 30 = 446,4min", "R"),
+        ("200 min + 230 min = 430 min manat", "R"),
+        ("200 min + 230 min = 440 min manat", "W"),
+        ("1,2 mln + 300 min = 1,5 mln manat", "R"),
+        ("2 mln 500 min + 1 = 5", "U"),  # a compound number is not guessed
+        ("max(3; 5) = 5 və min(3; 5) = 3", "RR"),  # the function stays a function
+    ],
+)
+def test_az_min_is_thousand(text: str, verdicts: str) -> None:
+    assert codes(text, "az") == verdicts
+
+
+def test_az_min_reports_the_value_in_full() -> None:
+    doc, _ = run("check", text="Gəlir 430 min AZN (620 × 24 × 30).", locale="az")
+    (item,) = doc["calculations"]
+    assert (item["value"], item["correct"], item["right"]) == ("430000", "446400", False)
+    assert item["suggested"] == "446 min"
+
+
+@pytest.mark.parametrize("text", ["3 × 20 min = 60", "90 min / 60 = 1,5 saat"])
+def test_az_min_that_fits_as_minutes_is_not_called_wrong(text: str) -> None:
+    doc, _ = run("check", text=text, locale="az")
+    assert doc["wrong"] == 0 and doc["calculations"] == []
+    assert "minutes" in doc["unchecked"][0]["message"]
+
+
+@pytest.mark.parametrize("locale", ["en", "ru", "kk"])
+def test_min_is_minutes_outside_az(locale: str) -> None:
+    assert codes("3 × 20 min = 60", locale) == "R"
+    assert codes("620 × 24 × 30 = 446 min", locale) == "W"
+    doc, _ = run("verify", expression="15000", claimed="15 min", locale=locale)
+    assert doc["error"]["code"] == "invalid_input"
+
+
+def test_az_min_in_verify() -> None:
+    doc, _ = run("verify", expression="15000", claimed="15 min", locale="az")
+    assert doc["right"] is True and doc["claimed"] == "15000"
+    doc, _ = run("verify", expression="620 * 24 * 30", claimed="446,4 min", locale="az")
+    assert doc["right"] is True
+    doc, code = run("verify", expression="620 * 24 * 30", claimed="430 min", locale="az")
+    assert (doc["right"], doc["correct"], code) == (False, "446400", 10)
+    doc, _ = run("verify", expression="a * 2", vars={"a": 7500}, claimed="15 min", locale="az")
+    assert doc["right"] is True

@@ -16,7 +16,7 @@ from collections.abc import Mapping
 from types import TracebackType
 from typing import IO, Any
 
-from behemath.kernel.errors import InvalidInput, LimitExceeded, MathError
+from behemath.kernel.errors import Busy, InvalidInput, LimitExceeded, MathError
 from behemath.kernel.limits import MAX_WORKERS, Limits
 
 _START_TIMEOUT_S = 60.0
@@ -311,7 +311,7 @@ class Supervisor:
                 if late:
                     if free:
                         self._free.notify()  # the freed worker goes to another caller
-                    raise LimitExceeded(
+                    raise Busy(
                         "the symbolic worker is busy",
                         hint=(
                             f"all {len(self._slots)} workers were running other calculations "

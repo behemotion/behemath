@@ -13,7 +13,7 @@ from pydantic import BaseModel
 
 from behemath import __version__
 from behemath.kernel.check import check_text
-from behemath.kernel.errors import LimitExceeded
+from behemath.kernel.errors import Busy, LimitExceeded
 from behemath.kernel.expr.evaluate import evaluate
 from behemath.kernel.expr.parser import parse_expression
 from behemath.kernel.irr import irr
@@ -85,9 +85,11 @@ def _symbolic(call: Call) -> bool:
             False,
             deadline=time.monotonic() + _PROBE_WAIT_S,
         )
-    except LimitExceeded as exc:
+    except Busy:
         pool = _pool(call)
-        return "busy" in exc.message and pool is not None and pool["alive"] > 0
+        return pool is not None and pool["alive"] > 0
+    except LimitExceeded:
+        return False
     rows = reply["result"]["solutions"]
     return [row["x"]["expression"] for row in rows] == ["2", "3"]
 

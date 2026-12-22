@@ -307,7 +307,7 @@ def _number(
     if text[end : end + 1] == "!" and text[end + 1 : end + 2] != "=":
         bang, end = True, end + 1
     scale_word = ""
-    suffix = read_suffix(text, end)
+    suffix = read_suffix(text, end, locale)
     stop = suffix.end
     scale = suffix.scale
     if suffix.word:
@@ -438,7 +438,7 @@ def _compound_end(text: str, stop: int, locale: Locale) -> int:
             _, number_end = scan_number(text, after, locale)
         except InvalidInput:
             return end
-        suffix = read_suffix(text, number_end)
+        suffix = read_suffix(text, number_end, locale)
         end = suffix.end
         if (
             suffix.word

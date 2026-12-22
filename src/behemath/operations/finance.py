@@ -34,8 +34,8 @@ from behemath.operations.common import (
 )
 
 Cashflows = list[Number]
-_RATE = "percent per period (12 means 12 %)"
-_RATE_YEAR = "annual percent (12 means 12 % a year)"
+_RATE = 'percent per period (12 or "12%" means 12 %)'
+_RATE_YEAR = 'annual percent (12 or "12%" means 12 % a year)'
 
 
 def _head(call: Call, num: Num) -> dict[str, Any]:
@@ -68,7 +68,7 @@ class NpvArgs(CommonArgs):
 
 
 def npv_op(args: NpvArgs, call: Call) -> dict[str, Any]:
-    rate = call.number(args.rate, "rate")
+    rate = call.percent(args.rate, "rate")
     flows = _flows(call, args.cashflows)
     value = npv(rate, flows, call.settings.limits, call.trace, args.first_period)
     return _head(call, value)
@@ -108,7 +108,7 @@ class FutureValueArgs(CommonArgs):
 
 def future_value_op(args: FutureValueArgs, call: Call) -> dict[str, Any]:
     present = call.number(args.present, "present")
-    rate = call.number(args.rate, "rate")
+    rate = call.percent(args.rate, "rate")
     payment = None if args.payment is None else call.number(args.payment, "payment")
     limits = call.settings.limits
     return _head(
@@ -146,7 +146,7 @@ class PresentValueArgs(CommonArgs):
 
 def present_value_op(args: PresentValueArgs, call: Call) -> dict[str, Any]:
     future = call.number(args.future, "future")
-    rate = call.number(args.rate, "rate")
+    rate = call.percent(args.rate, "rate")
     payment = None if args.payment is None else call.number(args.payment, "payment")
     limits = call.settings.limits
     return _head(
@@ -192,7 +192,7 @@ class SimpleInterestResult(ValueResult):
 
 def simple_interest_op(args: SimpleInterestArgs, call: Call) -> dict[str, Any]:
     principal = call.number(args.principal, "principal")
-    rate = call.number(args.rate, "rate")
+    rate = call.percent(args.rate, "rate")
     periods = call.number(args.periods, "periods")
     interest, total = simple_interest(principal, rate, periods, call.trace)
     return {**_head(call, total), "interest": _head(call, interest)}
@@ -244,7 +244,7 @@ def _rate_headline(call: Call, num: Num) -> dict[str, Any]:
 
 def loan_schedule_op(args: LoanScheduleArgs, call: Call) -> dict[str, Any]:
     principal = call.number(args.principal, "principal")
-    rate = call.number(args.rate, "rate")
+    rate = call.percent(args.rate, "rate")
     places = call.places if call.places is not None else 2
     schedule = loan_schedule(
         principal,

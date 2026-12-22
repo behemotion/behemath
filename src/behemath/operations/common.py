@@ -124,6 +124,12 @@ class Call:
         except InvalidInput as exc:
             raise InvalidInput(f"`{name}`: {exc.message}", hint=exc.hint) from None
 
+    def percent(self, text: str, name: str) -> Num:
+        """An argument that is already in percent: `12` and `12%` both mean 12 %. The number is
+        read first and scaled after, so `12%%` stays a refusal."""
+        num = self.number(text, name)
+        return Num(num.value * 100, num.exact) if text.rstrip().endswith("%") else num
+
     def out(self, text: str) -> str | int | float:
         if self.numbers == "string":
             return text

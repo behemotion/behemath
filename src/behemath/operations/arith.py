@@ -197,7 +197,7 @@ def percent_change_op(args: PercentChangeArgs, call: Call) -> dict[str, Any]:
 
 class PercentApplyArgs(CommonArgs):
     base: Number
-    percent: Number
+    percent: Number = Field(description='12 or "12%" means 12 %')
 
 
 class PercentApplyResult(ValueResult):
@@ -206,7 +206,7 @@ class PercentApplyResult(ValueResult):
 
 def percent_apply_op(args: PercentApplyArgs, call: Call) -> dict[str, Any]:
     base = call.number(args.base, "base")
-    percent = call.number(args.percent, "percent")
+    percent = call.percent(args.percent, "percent")
     delta, value = percent_apply(base, percent, call.trace)
     return {**call.headline(value), "delta": call.headline(delta)}
 

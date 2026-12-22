@@ -146,6 +146,11 @@ BAD_FACTORIAL = (
     "write the value of the factorial",
 )
 
+MINUTES = (
+    "`min` may mean thousand or minutes",
+    "read as minutes the calculation is right; write `dəq` for minutes, or the number in digits",
+)
+
 SPLIT_NOTE = "the first digit group belongs to the name"
 CALC_NOTE = "the `%` is read as a percent of the left side"
 DASH_NOTE = "the dash is read as a minus"
@@ -559,6 +564,32 @@ def _formulas(reader: _Reader) -> list[_Found]:
     return found
 
 
+def _before_bracket(reader: _Reader, result: int) -> tuple[int, bool, tuple[str, str] | None]:
+    """From the number at `result` to the parenthesis that may hold its calculation: the token
+    index to look for `(` at, whether a unit word was passed, and why the number cannot be read
+    when other words (up to MAX_WORDS) stand between the two: `430 zillion (620 × 24)`."""
+    first = result + 1
+    if reader.kind(first) is not Kind.WORD:
+        return first, False, None
+    if reader.tokens[first].unit and reader.kind(first + 1) is Kind.LPAREN:
+        return first + 1, True, None
+    opened = reader.words(first)
+    if reader.glued_call(opened) and reader.piece(opened).lower() not in _FUNCTIONS:
+        opened += 1  # `430 zillion(620 × 24)`
+    words = [reader.piece(index) for index in range(first, opened)]
+    if not words or any(word.lower() in _CLAUSE for word in words):
+        return first, False, None
+    return (
+        opened,
+        False,
+        (
+            f"`{' '.join(words)}` between the number and the calculation cannot be read",
+            "write the calculation directly after the number, and a scale word behemath does "
+            "not know as digits",
+        ),
+    )
+
+
 def _find(reader: _Reader) -> list[_Found]:
     tokens = reader.tokens
     found = _formulas(reader)
@@ -655,9 +686,7 @@ def _find(reader: _Reader) -> list[_Found]:
     for result, token in enumerate(tokens):
         if token.kind not in (Kind.NUM, Kind.BAD) or inside[result]:
             continue
-        opened, unit = result + 1, False
-        if reader.kind(opened) is Kind.WORD and tokens[opened].unit:
-            opened, unit = opened + 1, True
+        opened, unit, unread = _before_bracket(reader, result)
         if reader.kind(opened) is not Kind.LPAREN:
             continue
         valid, has_op = reader.group(opened)
@@ -684,7 +713,7 @@ def _find(reader: _Reader) -> list[_Found]:
         marked = reader.kind(first - 1) is Kind.WORD and is_approx_word(reader.piece(first - 1))
         found.append(
             _Found("parenthesized", _Seg(body, close, True), _Seg(first, result + 1, False),
-                   first, unit=unit, approx=marked)
+                   first, problem=unread, unit=unit, approx=marked)
         )  # fmt: skip
     return found
 
@@ -1102,8 +1131,28 @@ class _Judge:
         except BehemathError as exc:
             return self.unchecked(item, (exc.message, exc.hint), exc)
         if isinstance(outcome, Checked) and not outcome.verdict.right:
-            return self.in_other_locale(item, outcome) or outcome
+            return self.as_minutes(item, outcome) or self.in_other_locale(item, outcome) or outcome
         return outcome
+
+    def right_in(self, passage: str, locale: Locale) -> bool:
+        """Whether `passage`, read alone in `locale`, is one calculation and right."""
+        try:
+            report = check_text(passage, locale, self.limits, self.rounding, None,
+                                other_locale=False)  # fmt: skip
+        except BehemathError:
+            return False
+        if report.unchecked or len(report.checked) != 1:
+            return False
+        found = report.checked[0]
+        return found.verdict.right and (found.start, found.end) == (0, len(passage))
+
+    def as_minutes(self, item: _Found, checked: Checked) -> Unchecked | None:
+        """A line wrong with az `min` as thousand and right with it as minutes (`3 × 20 min =
+        60`). `ru` writes numbers as az does and reads `min` as minutes."""
+        passage = self.text[checked.start : checked.end]
+        if self.locale != "az" or "min" not in passage.lower():
+            return None
+        return self.unchecked(item, MINUTES) if self.right_in(passage, "ru") else None
 
     def in_other_locale(self, item: _Found, checked: Checked) -> Unchecked | None:
         """Fix-2 I6: a wrong line that is right with the other locale's number marks."""
@@ -1111,15 +1160,7 @@ class _Judge:
         if not self.other_locale or "," not in passage:
             return None
         other = _OTHER[self.locale]
-        try:
-            report = check_text(passage, other, self.limits, self.rounding, None,
-                                other_locale=False)  # fmt: skip
-        except BehemathError:
-            return None
-        if report.unchecked or len(report.checked) != 1:
-            return None
-        found = report.checked[0]
-        if not found.verdict.right or (found.start, found.end) != (0, len(passage)):
+        if not self.right_in(passage, other):
             return None
         return self.unchecked(
             item,

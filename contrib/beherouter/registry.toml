@@ -36,4 +36,6 @@ probe = "behemath_health"
 # BEHEMATH_TIME_LIMIT_S (default 10 s), or the gateway gives up before behemath reports
 # `limit_exceeded`. The time limit counts from when a call arrives, waiting for a worker
 # included, so it holds under overlapping calls; BEHEMATH_WORKERS (default 2, 1 to 8) sets how
-# many symbolic calls run at once.
+# many symbolic calls run at once; a call that finds no free worker in time returns `busy` (retry).
+# BEHEMATH_MAX_OUTPUT_CHARS (default 2000000) caps a result's size; set it lower to protect an
+# agent's context.

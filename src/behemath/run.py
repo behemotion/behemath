@@ -11,12 +11,12 @@ from pydantic import ValidationError
 
 from behemath.catalogue import OPERATION
 from behemath.config import Settings
-from behemath.kernel.errors import BehemathError, InvalidInput, LimitExceeded, MathError
+from behemath.kernel.errors import BehemathError, Busy, InvalidInput, LimitExceeded, MathError
 from behemath.kernel.trace import Trace
 from behemath.operations.common import Call, Runner
 from behemath.supervisor import Supervisor
 
-_EXIT_CODES = {cls.code: cls.exit_code for cls in (InvalidInput, MathError, LimitExceeded)}
+_EXIT_CODES = {cls.code: cls.exit_code for cls in (InvalidInput, MathError, LimitExceeded, Busy)}
 
 WRONG_FOUND = 10  # spec 8.1: `check` or `verify` found a wrong calculation (the document is ok)
 

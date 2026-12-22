@@ -3,6 +3,23 @@
 Each release's section is its GitHub Release's notes. The design is
 `docs/specs/2026-12-14-behemath-design.md`.
 
+## Unreleased
+
+- **Changed result:** an argument that is already in percent reads `"12%"` as 12 %, the same as
+  `12`. It was silently read as 0.12 %, so `percent-apply` of 200 and `"12%"` gave 200.24 instead
+  of 224. This covers `percent` of `percent-apply` and `rate` of `npv`, `future-value`,
+  `present-value`, `simple-interest` and `loan-schedule`. `calculate` still reads `12%` as 0.12.
+- **Changed reading in locale `az`:** `min` after a number is thousand in `check` and in the
+  result given to `verify` (`620 × 24 × 30 = 446,4 min AZN` is right). A line that is wrong that
+  way and right with `min` as minutes (`3 × 20 min = 60`) is unchecked. In the other locales `min`
+  is still minutes.
+- `check` no longer drops «number, unknown words, (calculation)» without a trace: with one to four
+  words it does not know between the two (`430 zillion (620 × 24 × 30)`, `430 тыс. тенге (…)`), the
+  passage is listed in `unchecked`, in every locale.
+- **Changed error code:** a symbolic call that found no free worker within the time limit returns
+  `busy` (exit code 14) instead of `limit_exceeded`: retry it unchanged. A client that matched
+  `limit_exceeded` for this case must add `busy`.
+
 ## 0.2.0 — 2026-12-19
 
 Wave 1 of the expansion (`docs/specs/2026-12-18-behemath-expansion.md`): one function table,

@@ -1,4 +1,4 @@
-"""The three failures a caller can be told about (spec 8.1)."""
+"""The failures a caller can be told about (spec 8.1)."""
 
 from __future__ import annotations
 
@@ -28,6 +28,14 @@ class MathError(BehemathError):
 class LimitExceeded(BehemathError):
     code = "limit_exceeded"
     exit_code = 13
+
+
+class Busy(BehemathError):
+    """Every worker was taken: retry the same call. Not a `LimitExceeded`, whose remedy is a
+    simpler input."""
+
+    code = "busy"
+    exit_code = 14
 
 
 def out_of_time(time_limit_s: float) -> LimitExceeded:

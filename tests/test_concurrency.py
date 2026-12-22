@@ -81,10 +81,11 @@ def test_overlapping_calls_keep_the_time_limit() -> None:
     for elapsed, doc in solves:
         assert elapsed <= LIMIT_S + budget(MARGIN_S), (elapsed, doc)
     for _, doc in solves[:5]:
-        assert doc["ok"] is False and doc["error"]["code"] == "limit_exceeded"
+        assert doc["ok"] is False and doc["error"]["code"] in ("limit_exceeded", "busy")
+        assert (doc["error"]["code"] == "busy") == ("busy" in doc["error"]["message"])
     trivial = solves[5][1]
     assert trivial["ok"] is True or (
-        trivial["error"]["code"] == "limit_exceeded" and "busy" in trivial["error"]["message"]
+        trivial["error"]["code"] == "busy" and "busy" in trivial["error"]["message"]
     )
     if trivial["ok"]:
         assert trivial["solutions"][0]["x"]["expression"] == "2"
@@ -109,8 +110,9 @@ def test_a_call_that_waits_out_its_time_is_refused_as_busy_unsent() -> None:
 
     import pytest
 
-    from behemath.kernel.errors import LimitExceeded
+    from behemath.kernel.errors import Busy, LimitExceeded
     from behemath.kernel.limits import Limits
+    from behemath.run import error_document, exit_code_of
     from behemath.supervisor import Supervisor
 
     with Supervisor(Limits(time_limit_s=1.5), workers=1) as sup:
@@ -126,10 +128,13 @@ def test_a_call_that_waits_out_its_time_is_refused_as_busy_unsent() -> None:
         assert sup.status().busy == 1
         sent_before = sup._next_id
         started = time.monotonic()
-        with pytest.raises(LimitExceeded, match="busy") as caught:
+        with pytest.raises(Busy, match="busy") as caught:
             sup.call("simplify", {"expression": "x + x"}, "en", False, deadline=started + 0.3)
         assert time.monotonic() - started < 0.3 + budget(0.3)
         assert "retry" in (caught.value.hint or "")
+        assert not isinstance(caught.value, LimitExceeded)  # retry, do not simplify
+        doc = error_document(caught.value)
+        assert doc["error"]["code"] == "busy" and exit_code_of(doc) == 14
         assert sup._next_id == sent_before  # never sent
         hard.join()
         assert sup.status().restarts == 0 and sup.status().busy == 0

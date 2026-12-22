@@ -92,6 +92,8 @@ _SCALE_FORMS: tuple[tuple[str, int, bool], ...] = (
     ("bn", 10**9, False),
     ("k", 10**3, False),
 )
+# Read in locale az only: elsewhere `min` is minutes.
+_AZ_SCALE_FORMS: tuple[tuple[str, int, bool], ...] = (*_SCALE_FORMS, ("min", 10**3, False))
 _PERCENT_FORMS: tuple[tuple[str, bool], ...] = (
     ("процент", True),
     ("percent", False),
@@ -222,15 +224,16 @@ def _points_end(text: str, start: int) -> int | None:
     return None
 
 
-def read_suffix(text: str, pos: int) -> Suffix:
+def read_suffix(text: str, pos: int, locale: Locale = "en") -> Suffix:
     """After a number: an optional scale word (one space allowed before it), then an optional
     `%` or percent word (directly, or after one space). A number word behemath does not model
-    (`полтора`, `дюжины`) is reported in `doubt`."""
+    (`полтора`, `дюжины`) is reported in `doubt`. In locale az `min` is a scale word."""
+    forms = _AZ_SCALE_FORMS if locale == "az" else _SCALE_FORMS
     scale, word, gap, end = 1, "", "", pos
     start = pos + 1 if pos < len(text) and text[pos] in SPACES else pos
     if not text[start : start + 1].isalpha() and text[start : start + 1] != "%":
         return Suffix(1, "", "", False, "", pos)  # nothing can follow: the common case
-    for form, value, any_ending in _SCALE_FORMS if text[start].isalpha() else ():
+    for form, value, any_ending in forms if text[start].isalpha() else ():
         stop = _match_form(text, start, form, any_ending)
         if stop is not None:
             scale, word, gap, end = value, text[start:stop], text[pos:start], stop
@@ -303,7 +306,7 @@ def parse_claim(text: str, locale: Locale) -> Written:
     if not body or body[0] not in _DIGITS:
         raise refusal
     number, end = scan_number(body, 0, locale)
-    suffix = read_suffix(body, end)
+    suffix = read_suffix(body, end, locale)
     stop = suffix.end
     if suffix.word and not suffix.percent and body[stop : stop + 1] == ".":
         stop += 1  # `430 тыс.`: the abbreviation's dot

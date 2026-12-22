@@ -361,6 +361,7 @@ A failure the caller can fix is **data**, not a protocol error, so the model can
 | input the caller can correct: unparsable expression, unknown unit, missing field, empty rows | `invalid_input` | 11 |
 | mathematically impossible: division by zero, IRR without a sign change, incompatible units, no convergence | `math_error` | 12 |
 | a § 9 limit was hit | `limit_exceeded` | 13 |
+| every symbolic worker was taken for the whole time limit: retry unchanged | `busy` | 14 |
 
 An `ok: false` document goes to **stdout** as the run's single JSON document, followed by the
 domain exit code, as in behesid.

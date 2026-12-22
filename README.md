@@ -256,7 +256,9 @@ $ behemath calculate --expression "1/3" --json
 `n`, `checked`, `flagged`, `points`, `groups`, `rank`, `periods_paid`, `rows`, `critical_rows`,
 `missing_rows`, row and period numbers) are JSON integers on every verb and in both modes. A
 document larger than `max_output_chars` (its JSON as the CLI prints it) is never returned: the
-call answers `limit_exceeded` instead. A failure the
+call answers `limit_exceeded` instead, and no number is ever shortened to fit. The default is
+2 000 000; where results go straight into a model's context, set `BEHEMATH_MAX_OUTPUT_CHARS` lower
+(at 20000, `exp(200000)` is refused with its size in the hint). A failure the
 caller can fix is data, not a protocol error:
 `{"ok": false, "error": {"code": "math_error", "message": "division by zero", "hint": "..."}}`.
 
@@ -268,7 +270,8 @@ caller can fix is data, not a protocol error:
 | 10 | `check` or `verify` found a wrong calculation (the document has `ok: true`) |
 | 11 | `invalid_input`: arguments fit the schema but cannot be used (unparsable expression, unknown unit, missing field) |
 | 12 | `math_error`: division by zero, no IRR, incompatible units, no convergence |
-| 13 | `limit_exceeded`: a limit below was hit |
+| 13 | `limit_exceeded`: a limit below was hit; simplify the input or raise the limit |
+| 14 | `busy`: every symbolic worker was taken for the whole time limit; retry the same call (MCP server only: the CLI runs its own worker) |
 
 Codes 0 to 9 keep their beheaxi meaning. Over MCP a schema problem is a tool error whose text is
 the same envelope; every other outcome, including `ok: false`, is a normal result.
@@ -302,8 +305,8 @@ The time limit counts from when a call arrives: time spent waiting for a free wo
 operation and function call, so they stop within the limit plus one step (a single step is
 bounded by the digit limit; the longest, a `comb` just under it, takes about a second). The
 limit only ever turns a result into `limit_exceeded`, never into another value.
-When every worker stays busy for the whole limit, the call returns `limit_exceeded` ("the
-symbolic worker is busy", retry) without having been sent. Workers start when first needed and
+When every worker stays busy for the whole limit, the call returns `busy` ("the symbolic worker
+is busy", retry) without having been sent. Workers start when first needed and
 stop with the server or when it dies. `health` never waits for a busy worker: it reports
 `workers` (`count`, `alive`, `busy`, `restarts`) from the server's own state.
 
@@ -387,7 +390,7 @@ From the build ledgers; each is a deliberate or deferred choice, not a hidden de
   cannot see the original text there (FastMCP has no option to keep it), so send such numbers
   as strings; the CLI reads JSON numbers exactly.
 - Symbolic calls beyond `BEHEMATH_WORKERS` wait for a free worker, and the wait counts against
-  the time limit; a call that waits it out returns `limit_exceeded` ("busy"). The CLI runs one
+  the time limit; a call that waits it out returns `busy`. The CLI runs one
   worker per call.
 - `simplify` of `(x-2)^2/(x-2)` returns `x - 2` without noting `x != 2`; numeric root search can
   miss close or tangential roots (the result says `complete: false`); factoring a 40-digit
@@ -411,6 +414,15 @@ From the build ledgers; each is a deliberate or deferred choice, not a hidden de
   old reading (2·e − 3x) because a letter follows the digits, `2e-3 x` and `2e-3*x` are
   0.002·x, `2e - 3` with spaces is unchanged, and a symbol of that spelling declared in `for`,
   `by` or `values` wins, also inside `integrate` bounds.
+- An argument that is already in percent (`percent` of `percent-apply`, `rate` of `npv`,
+  `future-value`, `present-value`, `simple-interest`, `loan-schedule`) reads `"12%"` as 12 %,
+  the same as `12`. Everywhere else `12%` is 0.12.
+- In locale `az`, `check` and the result given to `verify` read `min` after a number as thousand;
+  in the other locales it is minutes. A line that is wrong with thousand and right with minutes
+  (`3 × 20 min = 60`) is unchecked, not wrong. Case endings (`430 mindən`) are not read.
+- In `check`, one to four words behemath does not know between a number and a calculation in
+  parentheses (`430 zillion (620 × 24 × 30)`) make the passage unchecked. With more words, or
+  punctuation, between them the two are not taken as one statement and nothing is reported.
 - `check` and the text reading of `verify` keep their own ten function names and their own
   reading of free text. `verify` with `vars` evaluates with the `calculate` grammar and reads
   everything new (`sin`, `log(x; b)`, `!`, `°`, `deg`, `1e3`). `verify` without `vars` first
