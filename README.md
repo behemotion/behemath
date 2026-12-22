@@ -2,7 +2,7 @@
 
 The math and computation layer of the BEHEMOTION harness: exact arithmetic, percentages, a
 checker for the arithmetic in a text, table statistics, symbolic algebra and calculus, finance
-and unit conversion, for agents that must not compute numbers in their heads. Version 0.2.1,
+and unit conversion, for agents that must not compute numbers in their heads. Version 0.2.2,
 34 operations on two surfaces.
 
 [![CI](https://github.com/behemotion/behemath/actions/workflows/ci.yml/badge.svg)](https://github.com/behemotion/behemath/actions/workflows/ci.yml)
@@ -10,7 +10,7 @@ and unit conversion, for agents that must not compute numbers in their heads. Ve
 
 ## Status
 
-v0.2.1 (2026-12-22), percent arguments that read `"12%"` as 12 %, `min` as thousand in locale `az` and a `busy` error code, on v0.2.0 (2026-12-19), one function table for `calculate` and the symbolic verbs, `n!`, `°`, e-notation and `define` on `calculate`, on v0.1.3 (2026-12-18), the Azerbaijani locale and a fix for Typer 0.29.5, on v0.1.1 (2026-12-17) and v0.1.0 (2026-12-16): all 34 operations exist on both surfaces, `bash scripts/ci.sh`
+v0.2.2 (2026-12-23), `check` no longer drops a calculation in parentheses that holds other words, on v0.2.1 (2026-12-22), percent arguments that read `"12%"` as 12 %, `min` as thousand in locale `az` and a `busy` error code, on v0.2.0 (2026-12-19), one function table for `calculate` and the symbolic verbs, `n!`, `°`, e-notation and `define` on `calculate`, on v0.1.3 (2026-12-18), the Azerbaijani locale and a fix for Typer 0.29.5, on v0.1.1 (2026-12-17) and v0.1.0 (2026-12-16): all 34 operations exist on both surfaces, `bash scripts/ci.sh`
 passes, and the beherouter mount is proved by `bash scripts/beherouter_smoke.sh` against
 beherouter v0.2.10. It is a library and two command-line programs, not a running service, and it
 is not on PyPI: install it from a GitHub Release (below). Changes are in
@@ -25,7 +25,7 @@ beheaxi, the CLI framework, is installed from its git tag:
 ```bash
 uv venv && source .venv/bin/activate
 uv pip install "beheaxi @ git+https://github.com/behemotion/beheaxi@v0.2.3" \
-  "behemath[mcp] @ https://github.com/behemotion/behemath/releases/download/v0.2.1/behemath-0.2.1-py3-none-any.whl"
+  "behemath[mcp] @ https://github.com/behemotion/behemath/releases/download/v0.2.2/behemath-0.2.2-py3-none-any.whl"
 behemath calculate --expression "620 × 24 × 30"
 ```
 
@@ -419,10 +419,13 @@ From the build ledgers; each is a deliberate or deferred choice, not a hidden de
   the same as `12`. Everywhere else `12%` is 0.12.
 - In locale `az`, `check` and the result given to `verify` read `min` after a number as thousand;
   in the other locales it is minutes. A line that is wrong with thousand and right with minutes
-  (`3 × 20 min = 60`) is unchecked, not wrong. Case endings (`430 mindən`) are not read.
+  (`3 × 20 min = 60`) is unchecked, not wrong. The endings `minə`,
+  `mində`, `mindən`, `minin`, `minlik` and `mindir` are read too; `mini` is not (it is also a prefix).
 - In `check`, one to four words behemath does not know between a number and a calculation in
   parentheses (`430 zillion (620 × 24 × 30)`) make the passage unchecked. With more words, or
   punctuation, between them the two are not taken as one statement and nothing is reported.
+  Inside the parentheses, up to four words after the last operand are taken as its unit; any other
+  text beside the calculation makes the passage unchecked.
 - `check` and the text reading of `verify` keep their own ten function names and their own
   reading of free text. `verify` with `vars` evaluates with the `calculate` grammar and reads
   everything new (`sin`, `log(x; b)`, `!`, `°`, `deg`, `1e3`). `verify` without `vars` first

@@ -92,8 +92,13 @@ _SCALE_FORMS: tuple[tuple[str, int, bool], ...] = (
     ("bn", 10**9, False),
     ("k", 10**3, False),
 )
-# Read in locale az only: elsewhere `min` is minutes.
-_AZ_SCALE_FORMS: tuple[tuple[str, int, bool], ...] = (*_SCALE_FORMS, ("min", 10**3, False))
+# Read in locale az only: elsewhere `min` is minutes. The endings are listed, not free: `minut`
+# and `minimum` are other words, and `mini` is left out because it is also a prefix.
+_AZ_THOUSAND = ("min", "minə", "mində", "mindən", "minin", "minlik", "mindir")
+_AZ_SCALE_FORMS: tuple[tuple[str, int, bool], ...] = (
+    *_SCALE_FORMS,
+    *((form, 10**3, False) for form in _AZ_THOUSAND),
+)
 _PERCENT_FORMS: tuple[tuple[str, bool], ...] = (
     ("процент", True),
     ("percent", False),

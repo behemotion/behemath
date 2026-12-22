@@ -3,6 +3,20 @@
 Each release's section is its GitHub Release's notes. The design is
 `docs/specs/2026-12-14-behemath-design.md`.
 
+## 0.2.2 — 2026-12-23
+
+What 0.2.1 left open in `check`. Install as for 0.1.0 with `v0.2.2` and
+`behemath-0.2.2-py3-none-any.whl`.
+
+- `check` judges «number (calculation unit)»: one to four words after the last operand
+  (`430 AZN (620 × 24 × 30 saat)`, `(… × 30 рабочих дней)`) no longer make it drop the passage.
+- `check` lists «number (calculation and other text)» as unchecked, where it dropped it without a
+  trace: `430 (620 × 24 × 30, без НДС)`, `430 (в том числе за год 620 × 24)`. An equation inside
+  the parentheses is judged on its own, as before.
+- In locale `az`, `min` is thousand with the endings `minə`, `mində`, `mindən`, `minin`, `minlik`
+  and `mindir` too, in `check` and in the result given to `verify`. `446,4 mindən` was read as
+  446.4 and called wrong.
+
 ## 0.2.1 — 2026-12-22
 
 Percent arguments, the Azerbaijani `min`, passages `check` used to drop, and a `busy` error code.

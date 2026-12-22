@@ -94,6 +94,18 @@ def test_az_min_is_thousand(text: str, verdicts: str) -> None:
     assert codes(text, "az") == verdicts
 
 
+@pytest.mark.parametrize("word", ["minə", "mində", "mindən", "minin", "minlik", "mindir"])
+def test_az_min_with_an_ending(word: str) -> None:
+    assert codes(f"620 × 24 × 30 = 446,4 {word}", "az") == "R"
+    assert codes(f"620 × 24 × 30 = 430 {word}", "az") == "W"
+
+
+@pytest.mark.parametrize("word", ["minimum", "minut", "mina", "minifutbol"])
+def test_other_az_words_that_start_with_min_are_not_thousand(word: str) -> None:
+    doc, _ = run("check", text=f"2 × 3 = 6 {word}", locale="az")
+    assert doc["wrong"] == 0 and doc["calculations"][0]["value"] == "6"
+
+
 def test_az_min_reports_the_value_in_full() -> None:
     doc, _ = run("check", text="Gəlir 430 min AZN (620 × 24 × 30).", locale="az")
     (item,) = doc["calculations"]

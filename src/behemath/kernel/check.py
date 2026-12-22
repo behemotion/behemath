@@ -151,6 +151,11 @@ MINUTES = (
     "read as minutes the calculation is right; write `dəq` for minutes, or the number in digits",
 )
 
+OTHER_TEXT = (
+    "the parentheses hold other text besides the calculation",
+    "write only the calculation in the parentheses, or `= …` after it",
+)
+
 SPLIT_NOTE = "the first digit group belongs to the name"
 CALC_NOTE = "the `%` is read as a percent of the left side"
 DASH_NOTE = "the dash is read as a minus"
@@ -264,10 +269,22 @@ class _Reader:
         self.tokens = tokens
         self.match: dict[int, int] = {}
         self.deep: dict[int, int] = {}  # groups past MAX_PAREN_DEPTH: never read
+        # every `(` and its `)` in one paragraph, also across punctuation: never read as one
+        # expression, only searched for a calculation (`(620 × 24, без НДС)`)
+        self.spans: dict[int, int] = {}
         self.groups: dict[int, tuple[bool, bool]] = {}  # LPAREN -> (one expression, has an op)
         stack: list[int] = []
+        opens: list[int] = []
         holds_deep: set[int] = set()  # outermost groups with a group past MAX_PAREN_DEPTH
         for index, token in enumerate(tokens):
+            if token.kind is Kind.LPAREN:
+                opens.append(index)
+            elif token.kind is Kind.RPAREN and opens:
+                outer = opens.pop()
+                if len(opens) < MAX_PAREN_DEPTH:
+                    self.spans[outer] = index
+            elif token.kind is Kind.NL and token.lines > 1:
+                opens.clear()
             if token.kind is Kind.LPAREN:
                 stack.append(index)
             elif token.kind is Kind.RPAREN and stack:
@@ -590,6 +607,21 @@ def _before_bracket(reader: _Reader, result: int) -> tuple[int, bool, tuple[str,
     )
 
 
+def _calculation_inside(reader: _Reader, opened: int) -> bool:
+    """Whether the parentheses at `opened`, which are not one expression, hold a calculation
+    (`(620 × 24, без НДС)`). One with `=` is found on its own; a nested group is not entered."""
+    index, close, found = opened + 1, reader.spans[opened], False
+    while index < close:
+        if reader.kind(index) is Kind.EQ:
+            return False
+        read = reader.expression(index)
+        if read is not None:
+            found, index = found or read[1], read[0]
+        else:
+            index = reader.spans.get(index, index) + 1
+    return found
+
+
 def _find(reader: _Reader) -> list[_Found]:
     tokens = reader.tokens
     found = _formulas(reader)
@@ -691,14 +723,18 @@ def _find(reader: _Reader) -> list[_Found]:
             continue
         valid, has_op = reader.group(opened)
         body = opened + 1
-        if not valid and opened in reader.match:
-            body = reader.leading_name(opened + 1)  # `R (АНПЗ 199,1 + ПКОП 203,3)`
-            read = reader.expression(body) if body > opened + 1 else None
-            valid = read is not None and read[0] == reader.match[opened]
+        if not valid and opened in reader.spans:
+            # `R (АНПЗ 199,1 + ПКОП 203,3)`, `R (620 × 24 × 30 days)`
+            body = reader.leading_name(opened + 1)
+            read = reader.expression(body)
+            valid = read is not None and reader.tail_words(read[0]) == reader.spans[opened]
             has_op = valid and read is not None and read[1]
+            if not valid and _calculation_inside(reader, opened):
+                body, valid, has_op = opened + 1, True, True
+                unread = unread or OTHER_TEXT
         if not (valid and has_op):
             continue
-        close = reader.match[opened]
+        close = reader.match[opened] if opened in reader.match else reader.spans[opened]
         if (
             reader.is_operator(close + 1)
             or reader.kind(reader.nl(reader.words(close + 1))) is Kind.EQ
