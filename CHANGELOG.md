@@ -3,7 +3,10 @@
 Each release's section is its GitHub Release's notes. The design is
 `docs/specs/2026-12-14-behemath-design.md`.
 
-## Unreleased
+## 0.2.1 — 2026-12-22
+
+Percent arguments, the Azerbaijani `min`, passages `check` used to drop, and a `busy` error code.
+Install as for 0.1.0 with `v0.2.1` and `behemath-0.2.1-py3-none-any.whl`.
 
 - **Changed result:** an argument that is already in percent reads `"12%"` as 12 %, the same as
   `12`. It was silently read as 0.12 %, so `percent-apply` of 200 and `"12%"` gave 200.24 instead
