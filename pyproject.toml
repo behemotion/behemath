@@ -59,7 +59,7 @@ only-include = [
 ]
 
 [tool.uv.sources]
-beheaxi = { git = "https://github.com/behemotion/beheaxi", tag = "v0.2.3" }
+beheaxi = { git = "https://github.com/behemotion/beheaxi", tag = "v0.3.1" }
 
 [dependency-groups]
 dev = [

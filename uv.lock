@@ -135,10 +135,11 @@ wheels = [
 
 [[package]]
 name = "beheaxi"
-version = "0.2.3"
-source = { git = "https://github.com/behemotion/beheaxi?tag=v0.2.3#7393e70a610f596b46bffbb64d475faede66d731" }
+version = "0.3.1"
+source = { git = "https://github.com/behemotion/beheaxi?tag=v0.3.1#93da24fa31de794402cc1195a285e1c17cfccbf0" }
 dependencies = [
     { name = "jsonschema" },
+    { name = "pydantic" },
     { name = "rich" },
     { name = "typer" },
 ]
@@ -173,7 +174,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "anyio", marker = "extra == 'mcp'", specifier = ">=4,<5" },
-    { name = "beheaxi", git = "https://github.com/behemotion/beheaxi?tag=v0.2.3" },
+    { name = "beheaxi", git = "https://github.com/behemotion/beheaxi?tag=v0.3.1" },
     { name = "fastmcp", marker = "extra == 'mcp'", specifier = ">=4.1.2,<5" },
     { name = "mcp-types", marker = "extra == 'mcp'", specifier = ">=2,<3" },
     { name = "pydantic", specifier = ">=2.8,<3" },
