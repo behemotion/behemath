@@ -1,6 +1,6 @@
 [project]
 name = "behemath"
-version = "0.2.2"
+version = "0.2.3"
 description = "Exact math for agents: the computation layer of the BEHEMOTION harness."
 readme = "README.md"
 license = "Apache-2.0"
@@ -10,12 +10,11 @@ requires-python = ">=3.12"
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: Apache Software License",
     "Programming Language :: Python :: 3.12",
     "Topic :: Scientific/Engineering :: Mathematics",
 ]
 dependencies = [
-    "beheaxi>=0.2.3,<0.3",
+    "beheaxi>=0.3.1,<0.4",
     "pydantic>=2.8,<3",
     "sympy>=1.13,<2",
 ]
@@ -59,7 +58,7 @@ only-include = [
 ]
 
 [tool.uv.sources]
-beheaxi = { git = "https://github.com/behemotion/beheaxi", tag = "v0.2.3" }
+beheaxi = { git = "https://github.com/behemotion/beheaxi", tag = "v0.3.1" }
 
 [dependency-groups]
 dev = [

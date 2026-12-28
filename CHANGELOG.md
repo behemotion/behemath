@@ -3,6 +3,16 @@
 Each release's section is its GitHub Release's notes. The design is
 `docs/specs/2026-12-14-behemath-design.md`.
 
+## 0.2.3 — 2026-12-27
+
+The first release on PyPI, and the move to beheaxi 0.3.x. No operation changes its result.
+
+- **Install from PyPI:** `uv pip install "behemath[mcp]"` (or `pip install behemath`). beheaxi comes
+  from PyPI with it; nothing is installed from a git tag any more. The wheel and the sdist are
+  still attached to the GitHub Release.
+- Built on beheaxi `>=0.3.1,<0.4` (was `>=0.2.3,<0.3`). A gateway that validates the manifest needs
+  beherouter 0.2.13 or later: an older one refuses the manifest fields beheaxi 0.3.x emits.
+
 ## 0.2.2 — 2026-12-23
 
 What 0.2.1 left open in `check`. Install as for 0.1.0 with `v0.2.2` and

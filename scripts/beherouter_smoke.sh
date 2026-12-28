@@ -4,7 +4,7 @@
 # 4), mounts this checkout's behemath-mcp through contrib/beherouter/registry.toml as it stands,
 # runs `beherouter serve` on a free loopback port, lists the tools through the gateway, calls
 # `calculate`, `solve` and a failing `1 / 0`, stops the gateway and checks that no behemath-mcp
-# or behemath.worker process is left behind. Needs beherouter 0.2.10 or later: before it,
+# or behemath.worker process is left behind. Needs beherouter 0.2.13 or later (it validates the manifest of beheaxi 0.3.x); before 0.2.10,
 # `serve` did not answer calls to an `mcp-stdio` surface.
 # Run from the repository root after `uv sync`. BEHEROUTER is the pip requirement to install
 # (default: the tag below; its dependencies are held to scripts/beherouter-constraints.txt);
@@ -14,7 +14,7 @@
 set -euo pipefail
 for name in $(compgen -e | grep '^BEHEMATH_\|^BEHEROUTER_' || true); do unset "$name"; done
 
-beherouter=${BEHEROUTER:-"beherouter @ git+https://github.com/behemotion/beherouter@v0.2.10"}
+beherouter=${BEHEROUTER:-"beherouter @ git+https://github.com/behemotion/beherouter@v0.2.13"}
 python=${PYTHON:-3.12}
 root=$(pwd)
 registry="$root/contrib/beherouter/registry.toml"

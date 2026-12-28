@@ -1,10 +1,10 @@
-# Constraints for scripts/beherouter_smoke.sh: the dependencies of beherouter v0.2.8 to v0.2.10
-# (one set) as they resolved on 2026-12-09 (the same set behesid's smoke uses), so an upstream release cannot turn the
+# Constraints for scripts/beherouter_smoke.sh: the dependencies of beherouter v0.2.13
+# as they resolved on 2026-12-27, so an upstream release cannot turn the
 # beherouter job red. Refresh when the smoke moves to another beherouter tag:
 #   echo "beherouter @ git+https://github.com/behemotion/beherouter@<tag>" |
 #     uv pip compile --universal --python-version 3.12 --no-emit-package beherouter --no-header - \
 #       -o scripts/beherouter-constraints.txt
-aiofile==3.12.3
+aiofile==3.14.0
     # via py-key-value-aio
 annotated-doc==0.0.7
     # via typer
@@ -24,15 +24,15 @@ attrs==26.1.0
     #   jsonschema
     #   jsonschema-path
     #   referencing
-authlib==1.9.11
+authlib==1.10.0
     # via fastmcp-slim
 beartype==0.23.1
     # via py-key-value-aio
-beheaxi @ git+https://github.com/behemotion/beheaxi@aafc3df2806a780c62e16a9ead13e586068e9e08
+beheaxi @ git+https://github.com/behemotion/beheaxi@93da24fa31de794402cc1195a285e1c17cfccbf0
     # via beherouter
 cachetools==8.0.5
     # via py-key-value-aio
-caio==0.12.10
+caio==1.0.1
     # via aiofile
 certifi==2026.11.20
     # via
@@ -51,7 +51,7 @@ cryptography==51.0.1
     #   joserfc
     #   pyjwt
     #   secretstorage
-cyclopts==5.7.3
+cyclopts==5.10.0
     # via fastmcp-slim
 dnspython==2.9.2
     # via email-validator
@@ -61,11 +61,11 @@ email-validator==2.4.0
     # via pydantic
 exceptiongroup==1.3.2
     # via fastmcp-slim
-fastmcp==3.4.13
+fastmcp==3.4.17
     # via beherouter
-fastmcp-slim==3.4.13
+fastmcp-slim==3.4.17
     # via fastmcp
-griffelib==2.4.1
+griffelib==2.5.0
     # via fastmcp-slim
 h11==0.16.0
     # via
@@ -80,7 +80,7 @@ httpx==0.29.0
     #   mcp
 httpx-sse==0.4.3
     # via mcp
-idna==3.21
+idna==3.22
     # via
     #   anyio
     #   email-validator
@@ -112,7 +112,7 @@ jsonschema-specifications==2025.9.1
     # via jsonschema
 keyring==25.7.0
     # via py-key-value-aio
-markdown-it-py==4.3.0
+markdown-it-py==4.4.0
     # via rich
 mcp==1.30.0
     # via fastmcp-slim
@@ -126,15 +126,15 @@ numpy==2.5.5
     # via rank-bm25
 openapi-pydantic==0.6.0
     # via fastmcp-slim
-opentelemetry-api==1.46.1
+opentelemetry-api==1.46.2
     # via fastmcp-slim
 packaging==26.4
     # via fastmcp-slim
 pathable==0.6.0
     # via jsonschema-path
-platformdirs==4.14.10
+platformdirs==4.16.0
     # via fastmcp-slim
-prometheus-client==0.26.0
+prometheus-client==0.27.0
     # via beherouter
 py-key-value-aio==0.4.6
     # via fastmcp-slim
@@ -142,6 +142,7 @@ pycparser==3.12 ; implementation_name != 'PyPy' and platform_python_implementati
     # via cffi
 pydantic==2.14.4
     # via
+    #   beheaxi
     #   fastmcp-slim
     #   mcp
     #   openapi-pydantic
@@ -153,7 +154,7 @@ pydantic-settings==2.16.4
     # via
     #   fastmcp-slim
     #   mcp
-pygments==2.21.0
+pygments==2.21.1
     # via
     #   rich
     #   rich-rst
@@ -161,11 +162,11 @@ pyjwt==2.15.1
     # via mcp
 pyperclip==1.11.0
     # via fastmcp-slim
-python-dotenv==1.2.4
+python-dotenv==1.2.5
     # via
     #   fastmcp-slim
     #   pydantic-settings
-python-multipart==0.0.34
+python-multipart==0.0.37
     # via
     #   fastmcp-slim
     #   mcp
@@ -173,14 +174,14 @@ pywin32==312 ; sys_platform == 'win32'
     # via mcp
 pywin32-ctypes==0.2.3 ; sys_platform == 'win32'
     # via keyring
-pyyaml==6.0.4
+pyyaml==6.0.5
     # via
     #   beherouter
     #   fastmcp-slim
     #   jsonschema-path
 rank-bm25==0.2.2
     # via beherouter
-rapidfuzz==3.14.7
+rapidfuzz==4.0.1
     # via beherouter
 referencing==0.37.0
     # via
@@ -196,7 +197,7 @@ rich==15.0.0
     #   typer
 rich-rst==2.2.0
     # via cyclopts
-rpds-py==2026.9.1
+rpds-py==2026.12.2
     # via
     #   jsonschema
     #   referencing
@@ -204,20 +205,21 @@ secretstorage==3.5.0 ; sys_platform == 'linux'
     # via keyring
 shellingham==1.5.4
     # via typer
-sse-starlette==3.7.1
+sse-starlette==5.0.0
     # via mcp
-starlette==1.10.0
+starlette==1.11.2
     # via
     #   fastmcp-slim
     #   mcp
     #   sse-starlette
 tomlkit==0.15.3
     # via beherouter
-typer==0.29.3
+typer==0.30.1
     # via beheaxi
 typing-extensions==4.16.0
     # via
     #   anyio
+    #   authlib
     #   exceptiongroup
     #   fastmcp-slim
     #   mcp
@@ -234,9 +236,9 @@ typing-inspection==0.4.5
     #   mcp
     #   pydantic
     #   pydantic-settings
-uncalled-for==0.6.4
+uncalled-for==0.7.0
     # via fastmcp-slim
-uvicorn==0.56.0
+uvicorn==0.58.0
     # via
     #   beherouter
     #   fastmcp-slim
@@ -246,5 +248,3 @@ watchfiles==1.3.0
 websockets==17.4
     # via fastmcp-slim
 
-# The following packages were excluded from the output:
-# beherouter

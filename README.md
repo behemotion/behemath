@@ -1,8 +1,8 @@
 # behemath
 
-The math and computation layer of the BEHEMOTION harness: exact arithmetic, percentages, a
+The math and computation layer of the [BEHEMOTION](https://github.com/behemotion) harness: exact arithmetic, percentages, a
 checker for the arithmetic in a text, table statistics, symbolic algebra and calculus, finance
-and unit conversion, for agents that must not compute numbers in their heads. Version 0.2.2,
+and unit conversion, for agents that must not compute numbers in their heads. Version 0.2.3,
 34 operations on two surfaces.
 
 [![CI](https://github.com/behemotion/behemath/actions/workflows/ci.yml/badge.svg)](https://github.com/behemotion/behemath/actions/workflows/ci.yml)
@@ -10,24 +10,27 @@ and unit conversion, for agents that must not compute numbers in their heads. Ve
 
 ## Status
 
-v0.2.2 (2026-12-23), `check` no longer drops a calculation in parentheses that holds other words, on v0.2.1 (2026-12-22), percent arguments that read `"12%"` as 12 %, `min` as thousand in locale `az` and a `busy` error code, on v0.2.0 (2026-12-19), one function table for `calculate` and the symbolic verbs, `n!`, `°`, e-notation and `define` on `calculate`, on v0.1.3 (2026-12-18), the Azerbaijani locale and a fix for Typer 0.29.5, on v0.1.1 (2026-12-17) and v0.1.0 (2026-12-16): all 34 operations exist on both surfaces, `bash scripts/ci.sh`
-passes, and the beherouter mount is proved by `bash scripts/beherouter_smoke.sh` against
-beherouter v0.2.10. It is a library and two command-line programs, not a running service, and it
-is not on PyPI: install it from a GitHub Release (below). Changes are in
+Current release: v0.2.3 (2026-12-27), the first on PyPI and the first built on beheaxi 0.3.x.
+All 34 operations exist on both surfaces, `bash scripts/ci.sh` passes, and the beherouter mount is
+proved by `bash scripts/beherouter_smoke.sh` against beherouter v0.2.13. It is a library and two
+command-line programs, not a running service. Changes are in
 [`CHANGELOG.md`](CHANGELOG.md). Design: [`docs/specs/2026-12-14-behemath-design.md`](docs/specs/2026-12-14-behemath-design.md).
 
 ## Install and run
 
-Python 3.12 or newer. To use behemath, install a release wheel (from the
-[GitHub Releases](https://github.com/behemotion/behemath/releases)) into a virtual environment.
-beheaxi, the CLI framework, is installed from its git tag:
+Python 3.12 or newer. behemath is on [PyPI](https://pypi.org/project/behemath/); the extra `mcp`
+adds the MCP server:
 
 ```bash
 uv venv && source .venv/bin/activate
-uv pip install "beheaxi @ git+https://github.com/behemotion/beheaxi@v0.2.3" \
-  "behemath[mcp] @ https://github.com/behemotion/behemath/releases/download/v0.2.2/behemath-0.2.2-py3-none-any.whl"
+uv pip install "behemath[mcp]"          # or: pip install "behemath[mcp]"
 behemath calculate --expression "620 × 24 × 30"
 ```
+
+`uv tool install "behemath[mcp]"` puts `behemath` and `behemath-mcp` on the PATH without a virtual
+environment. [beheaxi](https://github.com/behemotion/beheaxi), the CLI framework, comes from PyPI
+with it. Each release's wheel and sdist are also attached to its
+[GitHub Release](https://github.com/behemotion/behemath/releases), with an SBOM and checksums.
 
 To work on behemath, use a checkout and [uv](https://docs.astral.sh/uv/):
 
@@ -79,7 +82,7 @@ description in the tool schema says so. The server keeps a small pool of symboli
 ## Operations
 
 Pinned tools (published to every agent at the gateway): `calculate`, `check`, `aggregate`,
-`convert`, `health`. Every operation also accepts `steps`, `locale` (`ru`, `kk`, `en`),
+`convert`, `health`. Every operation also accepts `steps`, `locale` (`ru`, `kk`, `az`, `en`),
 `places`, `rounding` (`half_up`, `half_even`) and `numbers` (`string`, `json`).
 
 ### A. Arithmetic
@@ -286,7 +289,7 @@ process behind.
 
 | Variable | Default | What it limits |
 |---|---|---|
-| `BEHEMATH_LOCALE` | `en` | default `locale` (`ru`, `kk`, `en`) |
+| `BEHEMATH_LOCALE` | `en` | default `locale` (`ru`, `kk`, `az`, `en`) |
 | `BEHEMATH_CONFIG` | none | path of the TOML config file |
 | `BEHEMATH_MAX_EXPRESSION_CHARS` | 2000 | length of an expression |
 | `BEHEMATH_MAX_TEXT_CHARS` | 200000 | length of a text given to `check` |
@@ -333,7 +336,7 @@ and publishes the five pinned tools; the other 29 are reached through the gatewa
    `beherouter registry-lint --path registry.toml`, then `beherouter health --deep`.
 3. Keep `BEHEROUTER_CALL_TIMEOUT_S`, if set, above `BEHEMATH_TIME_LIMIT_S`.
 
-`bash scripts/beherouter_smoke.sh` proves the mount against a released beherouter (v0.2.10) in a
+`bash scripts/beherouter_smoke.sh` proves the mount against a released beherouter (v0.2.13) in a
 venv of its own, because beherouter caps FastMCP below 4 and `behemath-mcp` needs 4. It attaches
 the entry, runs `beherouter serve`, lists the tools through the gateway, calls `calculate` (`620 × 24 × 30` is `446400`),
 `solve` and a failing `1 / 0`, and checks that nothing is left running. It needs network access to
@@ -361,8 +364,9 @@ From a checkout without installing: `"command": "uv"`, `"args": ["--directory",
 
 ## Agent skill
 
-The skill that tells an agent when and how to call behemath is `behemath/SKILL.md` in the
-BEHEMOTION `beheskills` repository.
+The skill that tells an agent when and how to call behemath is
+[`tools/behemath/SKILL.md`](https://github.com/behemotion/behemotion-skills/blob/main/tools/behemath/SKILL.md)
+in the BEHEMOTION skills repository (`beheskills`).
 
 ## Development
 
@@ -456,8 +460,9 @@ From the build ledgers; each is a deliberate or deferred choice, not a hidden de
   from 0.1.3. A value shown at fewer places is rounded again from the 50-digit value, so at
   `places` 48–49 the last shown digit can be off by one (`tan(-883/263)` at `places` 49).
 - FastMCP prints one INFO line on stderr before behemath's JSON log lines.
-- Mount behemath on beherouter 0.2.10 or later. In 0.2.8 and earlier `beherouter serve` lists
-  the tools of an `mcp-stdio` surface but never answers a call to one.
+- Mount behemath 0.2.3 on [beherouter](https://github.com/behemotion/beherouter) 0.2.13 or later:
+  an older gateway refuses the manifest of a tool built on beheaxi 0.3.x. (In 0.2.8 and earlier
+  `beherouter serve` also lists the tools of an `mcp-stdio` surface but never answers a call.)
 
 ## Contributing, security, license
 
